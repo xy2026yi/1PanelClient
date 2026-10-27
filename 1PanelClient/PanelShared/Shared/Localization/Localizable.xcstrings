@@ -133,6 +133,28 @@
         }
       }
     },
+    "%@ 执行计划任务" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run Scheduled Task (%@)"
+          }
+        }
+      }
+    },
+    "%@ 服务器状态" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Server Status"
+          }
+        }
+      }
+    },
     "%@ 等 %ld 项" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -140,6 +162,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ and %ld more"
+          }
+        }
+      }
+    },
+    "%@ 重启容器" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart Containers (%@)"
           }
         }
       }
@@ -1042,6 +1075,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7 d"
+          }
+        }
+      }
+    },
+    "80 或 8000-8099" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "80 or 8000-8099"
+          }
+        }
+      }
+    },
+    "80 或 8000-8100" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "80 or 8000-8100"
           }
         }
       }
@@ -3389,6 +3444,28 @@
         }
       }
     },
+    "XTOM 镜像站(全球)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "XTOM Mirror (Global)"
+          }
+        }
+      }
+    },
+    "XTOM 镜像站(香港)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "XTOM Mirror (HK)"
+          }
+        }
+      }
+    },
     "docker-compose" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4716,6 +4793,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mainland China"
+          }
+        }
+      }
+    },
+    "中科大" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USTC"
           }
         }
       }
@@ -15324,6 +15412,17 @@
         }
       }
     },
+    "对 %@ 进行 %@ 操作" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perform %2$@ on %1$@"
+          }
+        }
+      }
+    },
     "对应主目录: /opt/1panel/apps/openresty/openresty/www/sites" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19093,6 +19192,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Test must pass before saving"
+          }
+        }
+      }
+    },
+    "快捷操作" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Actions"
           }
         }
       }
@@ -24630,6 +24740,17 @@
         }
       }
     },
+    "更新于 %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated %@"
+          }
+        }
+      }
+    },
     "更新仓库失败：%@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25242,6 +25363,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ops per Second"
+          }
+        }
+      }
+    },
+    "服务器状态" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server Status"
           }
         }
       }
@@ -26540,6 +26672,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bucket Name"
+          }
+        }
+      }
+    },
+    "检查 %@ 的状态" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the status of %@"
           }
         }
       }
@@ -28069,6 +28212,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add image"
+          }
+        }
+      }
+    },
+    "清华大学" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tsinghua"
           }
         }
       }
@@ -31714,6 +31868,17 @@
         }
       }
     },
+    "立即执行 %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run %@ now"
+          }
+        }
+      }
+    },
     "立即扫描" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -33404,6 +33569,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Interface: %@"
+          }
+        }
+      }
+    },
+    "网易" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NetEase"
           }
         }
       }
@@ -36983,6 +37159,17 @@
         }
       }
     },
+    "读取 %@ 的概览" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the overview of %@"
+          }
+        }
+      }
+    },
     "读取 CPU / 内存 / 负载的当前值" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -39036,6 +39223,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pick an existing ISO file on the server; only its path is registered, nothing is copied."
+          }
+        }
+      }
+    },
+    "选择服务器并列出可操作的容器" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a server and list its containers"
           }
         }
       }

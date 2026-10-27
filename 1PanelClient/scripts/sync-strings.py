@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # 1PanelClient/
-SRC_DIRS = [ROOT / "1PanelClient", ROOT / "PanelShared"]
+SRC_DIRS = [ROOT / "1PanelClient", ROOT / "PanelShared", ROOT / "PanelWidgets"]
 XCSTRINGS = ROOT / "PanelShared" / "Shared" / "Localization" / "Localizable.xcstrings"
 
 # 运行时动态查表的 key（enum rawValue / 三元首参 / 本地元组表 喂入 L10n，静态扫描不可见）。
@@ -47,6 +47,20 @@ DYNAMIC_KEYS = {
     "Website",
     "file.txt",
     "folder_name",
+    "%@ 服务器状态",
+    "%@ 重启容器",
+    "%@ 执行计划任务",
+    "XTOM 镜像站(香港)",
+    "XTOM 镜像站(全球)",
+    "中科大",
+    "读取 %@ 的概览",
+    "检查 %@ 的状态",
+    "立即执行 %@",
+    "对 %@ 进行 %@ 操作",
+    "快捷操作",
+    "清华大学",
+    "网易",
+    "选择服务器并列出可操作的容器",
     "不授权",
     "今日头条",
     "任务「%@」停用失败：%@",

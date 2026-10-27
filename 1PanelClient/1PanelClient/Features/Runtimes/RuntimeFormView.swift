@@ -369,7 +369,7 @@ struct RuntimeFormView: View {
                            options: packageSources.map(\.url),
                            selection: $packageSource,
                            optionLabels: Dictionary(uniqueKeysWithValues:
-                               packageSources.map { ($0.url, $0.label) }))
+                               packageSources.map { ($0.url, L10n.t($0.label)) }))
             // 扩展模版（可选；带入后仍可增删）
             if !templates.isEmpty {
                 OutlinedPicker(label: L10n.t("扩展模版"),

@@ -55,7 +55,7 @@ struct FirewallRuleFormView: View {
                                optionLabels: Dictionary(uniqueKeysWithValues:
                                    Self.protocols.map { ($0, $0.uppercased()) }))
                 if proto != "all" {
-                    OutlinedTextField(label: L10n.t("端口"), prompt: "80 或 8000-8099",
+                    OutlinedTextField(label: L10n.t("端口"), prompt: L10n.t("80 或 8000-8099"),
                                       text: $port, keyboardType: .numbersAndPunctuation)
                     OutlinedTextField(label: "IP", prompt: "192.168.1.0/24",
                                       text: $address)
@@ -603,7 +603,7 @@ struct FirewallWhitelistEntryFormView: View {
                 OutlinedPicker(label: L10n.t("协议"), options: ["tcp", "udp"],
                                selection: $proto,
                                optionLabels: ["tcp": "TCP", "udp": "UDP"])
-                OutlinedTextField(label: L10n.t("端口范围"), prompt: "80 或 8000-8100",
+                OutlinedTextField(label: L10n.t("端口范围"), prompt: L10n.t("80 或 8000-8100"),
                                   text: $port, keyboardType: .numbersAndPunctuation)
             } footer: {
                 Text(L10n.t("支持单个端口（如 80）或端口范围（如 8000-8100），端口取值为 1-65535。"))
