@@ -286,6 +286,15 @@ def main() -> int:
         added += 1
 
     unused = sorted(set(strings) - keys - DYNAMIC_KEYS)
+    missing = sorted(keys - set(strings))
+
+    # 状态归一：Xcode 只认领无显式 extractionState 的条目（翻 stale / 重排序写回）；
+    # 全部显式 manual 后其 stale 标记器零候选，构建不再改写本文件
+    normalized = 0
+    for v in strings.values():
+        if v.get("extractionState") != "manual":
+            v["extractionState"] = "manual"
+            normalized += 1
     pruned = 0
     if args.prune:
         for k in unused:
@@ -302,13 +311,24 @@ def main() -> int:
         if not v.get("localizations", {}).get("en", {}).get("stringUnit", {}).get("value")
     )
 
-    # CI 门禁（--check）：未引用 / 未翻译任一存在即失败。Xcode GUI 构建会把 SwiftUI
-    # 字面量（%@ 格式串、分隔符等噪声）自动提取进目录，关 SWIFT_EMIT_LOC_STRINGS 与
-    # STRING_CATALOG_GENERATE_SYMBOLS 均实测拦不住；此门禁保证脏目录进不了 main，
-    # 本地构建后随手 --prune 即可。写入模式不判：sync 新增 key 本就先未翻译再 --apply
+    # CI 门禁（--check）：未引用 / 未翻译 / 源码有而目录缺 / 非 manual 状态 任一存在
+    # 即失败。历史背景：Xcode GUI 构建曾持续改写目录——新增提取靠关三开关堵死
+    # （SWIFT_EMIT_LOC_STRINGS + LOCALIZED_STRING_SWIFTUI_SUPPORT +
+    # LOCALIZATION_EXPORT_SUPPORTED，项目级 2026-10，Xcode 27.1 实测生效）；残留的
+    # stale 标记器只认领无显式 extractionState 的条目，全量显式 manual 后零候选。
+    # 若目录再被 Xcode 改写（状态翻转/键序重排），重跑本脚本即自愈归一。
+    # 注意：提取关闭后新增裸 SwiftUI 字面量不再自动进目录（en 回退中文且本脚本不可见），
+    # 新 UI 文案一律走 L10n.t/f；散落 Text 字面量迁移仍为后续项。写入模式不判：
+    # sync 新增 key 本就先未翻译再 --apply
     if args.check:
         if unused:
             errors.append(f"xcstrings 存在 {len(unused)} 条未被引用的 key（本地运行 --prune 清理）")
+        if missing:
+            sample = ", ".join(repr(k) for k in missing[:5])
+            more = " …" if len(missing) > 5 else ""
+            errors.append(f"源码引用但目录缺失 {len(missing)} 条 key: {sample}{more}（运行 sync-strings.py 同步）")
+        if normalized:
+            errors.append(f"xcstrings 存在 {normalized} 条非 manual 状态条目（Xcode 构建写入，重跑 sync-strings.py 自愈归一）")
         if untranslated:
             sample = ", ".join(repr(k) for k in untranslated[:5])
             more = " …" if len(untranslated) > 5 else ""
@@ -321,7 +341,7 @@ def main() -> int:
             encoding="utf-8",
         )
 
-    print(f"源码 key: {len(keys)}  目录条目: {len(strings)}  新增: {added}  pruned: {pruned}  应用翻译: {applied}")
+    print(f"源码 key: {len(keys)}  目录条目: {len(strings)}  新增: {added}  pruned: {pruned}  应用翻译: {applied}  状态归一: {normalized}")
     print(f"未翻译(en 为空): {len(untranslated)}")
     for e in errors:
         print(f"ERROR  {e}")
