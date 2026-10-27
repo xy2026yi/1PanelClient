@@ -229,7 +229,7 @@ struct ContainerDaemonSettingsView: View {
                     Task { await load() }
                 }
             } label: {
-                LabeledContent("IPv6", value: daemon?.ipv6 == true
+                LabeledContent(L10n.t("IPv6"), value: daemon?.ipv6 == true
                                ? L10n.t("已启用") : L10n.t("未启用"))
             }
             NavigationLink {
@@ -279,7 +279,7 @@ struct ContainerDaemonSettingsView: View {
     /// iptables / Live restore / Cgroup Driver
     private func basicSection(_ daemon: DockerDaemonJSON) -> some View {
         Section {
-            Toggle("iptables", isOn: toggleBinding(
+            Toggle(L10n.t("iptables"), isOn: toggleBinding(
                 current: daemon.iptables ?? true,
                 title: { on in on ? L10n.t("配置修改") : L10n.t("关闭 iptables") },
                 extraMessage: { on in
@@ -358,7 +358,7 @@ struct ContainerDaemonSettingsView: View {
                 .buttonStyle(.borderless)
                 .accessibilityLabel(L10n.t("选择文件"))
             }) {
-                TextField("unix:///var/run/docker.sock", text: $sockPath)
+                TextField(L10n.t("unix:///var/run/docker.sock"), text: $sockPath)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -566,14 +566,14 @@ private struct DaemonIPv6Page: View {
                 if enabled {
                     OutlinedTextField(label: L10n.t("子网"), prompt: "fe81::0/80",
                                       text: $cidr, keyboardType: .URL)
-                    Toggle("ip6tables", isOn: $ip6Tables)
-                    Toggle("experimental", isOn: $experimental)
+                    Toggle(L10n.t("ip6tables"), isOn: $ip6Tables)
+                    Toggle(L10n.t("experimental"), isOn: $experimental)
                 }
             } footer: {
                 Text(L10n.t("开启后需填写 IPv6 子网并保存；关闭将从 daemon.json 移除 IPv6 配置"))
             }
         }
-        .navigationTitle("IPv6")
+        .navigationTitle(L10n.t("IPv6"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

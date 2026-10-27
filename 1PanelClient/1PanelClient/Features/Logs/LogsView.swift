@@ -215,7 +215,7 @@ struct OperationLogView: View {
             }
 
             HStack(spacing: 8) {
-                Text("\(item.method?.uppercased() ?? "") \(item.path ?? "")")
+                Text(verbatim: "\(item.method?.uppercased() ?? "") \(item.path ?? "")")
                     .font(.system(.caption2, design: .monospaced))
                     .foregroundStyle(.tertiary)
                     .lineLimit(1)
@@ -610,7 +610,7 @@ struct SSHLogView: View {
             HStack(spacing: 8) {
                 Text(item.user ?? "—")
                     .font(.subheadline.bold())
-                Text("\(item.address ?? ""):\(item.port ?? "")")
+                Text(verbatim: "\(item.address ?? ""):\(item.port ?? "")")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                 Spacer()

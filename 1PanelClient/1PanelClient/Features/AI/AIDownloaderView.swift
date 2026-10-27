@@ -374,7 +374,7 @@ struct AIDownloaderView: View {
 
     private var content: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $segment) {
+            Picker(L10n.t(""), selection: $segment) {
                 Text(L10n.t("已下载")).tag(Segment.local)
                 Text(L10n.t("下载队列")).tag(Segment.tasks)
                 Text(L10n.t("搜索")).tag(Segment.search)
@@ -589,7 +589,7 @@ private struct ModelTaskRow: View {
                     HStack(spacing: 8) {
                         ProgressView(value: Double(min(max(task.progress ?? 0, 0), 100)), total: 100)
                             .tint(.blue)
-                        Text("\(min(max(task.progress ?? 0, 0), 100))%")
+                        Text(verbatim: "\(min(max(task.progress ?? 0, 0), 100))%")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }

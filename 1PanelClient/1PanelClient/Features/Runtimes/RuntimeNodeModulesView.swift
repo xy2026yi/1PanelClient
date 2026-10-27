@@ -58,7 +58,7 @@ struct RuntimeNodeModulesView: View {
                                     Text(mod.displayName)
                                         .font(.system(.body, design: .monospaced))
                                     if let v = mod.version, !v.isEmpty {
-                                        Text("v\(v)")
+                                        Text(verbatim: "v\(v)")
                                             .font(.caption)
                                             .foregroundStyle(.secondary)
                                     }
@@ -170,7 +170,7 @@ struct RuntimeNodeModulesView: View {
             OutlinedTextField(label: L10n.t("模块名"), prompt: "express",
                               text: $newModule)
         } header: {
-            Text("\(entry.packageManager) install")
+            Text(verbatim: "\(entry.packageManager) install")
         } footer: {
             Text(L10n.t("输入模块名后点右上角安装；操作同步执行，大模块安装可能耗时较长"))
         }

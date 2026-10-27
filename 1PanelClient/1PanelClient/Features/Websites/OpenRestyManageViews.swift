@@ -131,7 +131,7 @@ struct OpenRestyPerformanceView: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             // 二值设置用系统 Toggle（形态 4），替代原 on/off segmented
-                            Toggle("gzip", isOn: $gzipOn)
+                            Toggle(L10n.t("gzip"), isOn: $gzipOn)
                             Text(L10n.t("是否开启压缩传输"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -171,7 +171,7 @@ struct OpenRestyPerformanceView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Spacer()
-                TextField("—", text: Binding(
+                TextField(L10n.t("—"), text: Binding(
                     get: { values[field.key] ?? "" },
                     set: { values[field.key] = $0 }
                 ))
@@ -481,7 +481,7 @@ struct OpenRestyModulesView: View {
                                 ProgressView()
                                     .scaleEffect(0.8)
                             } else {
-                                Toggle("", isOn: Binding(
+                                Toggle(L10n.t(""), isOn: Binding(
                                     get: { module.enable ?? false },
                                     set: { on in
                                         Task { await toggle(module: module, on: on) }

@@ -211,7 +211,7 @@ struct RuntimeSupervisorView: View {
                             Text(sub.name ?? "—")
                                 .font(.system(.caption, design: .monospaced))
                             Spacer()
-                            if let pid = sub.PID { Text("PID \(pid)").font(.caption2) }
+                            if let pid = sub.PID { Text(verbatim: "PID \(pid)").font(.caption2) }
                             if let up = sub.uptime, !up.isEmpty {
                                 Text(up).font(.caption2)
                             }

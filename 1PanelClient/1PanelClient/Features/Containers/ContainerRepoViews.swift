@@ -260,11 +260,11 @@ struct RepoFormView: View {
                         .accessibilityLabel(showPassword ? L10n.t("隐藏密码") : L10n.t("显示密码"))
                     }) {
                         if showPassword {
-                            TextField("", text: $password)
+                            TextField(L10n.t(""), text: $password)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                         } else {
-                            SecureField("", text: $password)
+                            SecureField(L10n.t(""), text: $password)
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                         }

@@ -1704,7 +1704,7 @@ struct KVMVNCConsoleView: View {
                 Text(console.serverName.isEmpty ? L10n.t("已连接") : console.serverName)
                     .lineLimit(1)
                 Spacer()
-                Text("\(Int(console.framebufferSize.width))×\(Int(console.framebufferSize.height))")
+                Text(verbatim: "\(Int(console.framebufferSize.width))×\(Int(console.framebufferSize.height))")
                     .monospacedDigit()
             case .failed(let reason):
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)

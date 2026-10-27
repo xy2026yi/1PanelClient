@@ -143,7 +143,7 @@ struct KVMDiskManageView: View {
             HStack(spacing: 8) {
                 Image(systemName: "internaldrive")
                     .foregroundStyle(.secondary)
-                Text("\(disk.target ?? "-") · \(disk.bus ?? "-") · \(disk.format ?? "-")")
+                Text(verbatim: "\(disk.target ?? "-") · \(disk.bus ?? "-") · \(disk.format ?? "-")")
                     .font(.subheadline.weight(.medium))
                 if let giB = disk.capacityGiB {
                     Text(L10n.f("%ld GB", giB))

@@ -134,9 +134,9 @@ location / {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("mode", selection: $readOnly) {
-                Text("编辑").tag(false)
-                Text("只读").tag(true)
+            Picker("mode" as String, selection: $readOnly) {
+                Text(verbatim: "编辑").tag(false)
+                Text(verbatim: "只读").tag(true)
             }
             .pickerStyle(.segmented)
             .padding(.horizontal)
@@ -153,7 +153,7 @@ location / {
                 CodeEditorArea(text: $text)
             }
         }
-        .navigationTitle("editor-demo")
+        .navigationTitle(Text(verbatim: "editor-demo"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

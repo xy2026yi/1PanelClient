@@ -353,7 +353,7 @@ struct PanelBasicSettingsView: View {
                 HStack {
                     Text(L10n.t("系统密码"))
                     Spacer()
-                    Text("••••••••")
+                    Text(L10n.t("••••••••"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -411,7 +411,7 @@ struct PanelBasicSettingsView: View {
                 }
             } label: {
                 HStack {
-                    Text("DNS")
+                    Text(L10n.t("DNS"))
                     Spacer()
                     Text(dnsSummary)
                         .font(.caption)
@@ -426,7 +426,7 @@ struct PanelBasicSettingsView: View {
                 }
             } label: {
                 HStack {
-                    Text("Hosts")
+                    Text(L10n.t("Hosts"))
                     Spacer()
                     Text(L10n.f("%ld 条", hostEntries.count))
                         .font(.caption)

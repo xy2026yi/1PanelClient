@@ -279,7 +279,7 @@ struct AppStoreDetailView: View {
                     Button {
                         safari.open(url)
                     } label: {
-                        Label("GitHub", systemImage: "network")
+                        Label(L10n.t("GitHub"), systemImage: "network")
                     }
                 }
             }
@@ -606,7 +606,7 @@ struct AppInstallView: View {
                         } label: {
                             // plain 样式命中区只有文字部分，补全行矩形命中
                             HStack {
-                                Text("docker-compose.yml")
+                                Text(L10n.t("docker-compose.yml"))
                                 Spacer()
                                 Text(composeSummary)
                                     .font(.subheadline)

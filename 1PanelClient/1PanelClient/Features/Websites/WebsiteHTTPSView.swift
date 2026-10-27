@@ -137,7 +137,7 @@ struct WebsiteHTTPSView: View {
                 editor
             }
         }
-        .navigationTitle("HTTPS")
+        .navigationTitle(L10n.t("HTTPS"))
         .navigationBarTitleDisplayMode(.inline)
         .toastOverlay(message: $toastMessage)
         .toolbar {
@@ -190,8 +190,8 @@ struct WebsiteHTTPSView: View {
                 }
 
                 Section(L10n.t("高级")) {
-                    Toggle("HTTP/3 (QUIC)", isOn: $http3)
-                    Toggle("HSTS", isOn: $hsts)
+                    Toggle(L10n.t("HTTP/3 (QUIC)"), isOn: $http3)
+                    Toggle(L10n.t("HSTS"), isOn: $hsts)
                     if hsts {
                         Toggle(L10n.t("HSTS 包含子域名"), isOn: $hstsIncludeSubDomains)
                     }

@@ -719,7 +719,7 @@ private struct ContainerNetworkCreateSheet: View {
     private var ipSection: some View {
         Group {
             Section {
-                Toggle("IPv4", isOn: $ipv4)
+                Toggle(L10n.t("IPv4"), isOn: $ipv4)
                 if ipv4 {
                     ipv4Fields
                 }
@@ -727,7 +727,7 @@ private struct ContainerNetworkCreateSheet: View {
                 SectionLabel(title: "IPv4", systemImage: "4.circle")
             }
             Section {
-                Toggle("IPv6", isOn: $ipv6)
+                Toggle(L10n.t("IPv6"), isOn: $ipv6)
                 if ipv6 {
                     ipv6Fields
                 }

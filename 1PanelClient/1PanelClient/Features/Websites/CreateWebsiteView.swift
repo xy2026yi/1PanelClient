@@ -124,7 +124,7 @@ struct CreateWebsiteView: View {
                                         }
                                         .buttonStyle(.borderless)
                                     }) {
-                                        SecureField("", text: $ftpPassword)
+                                        SecureField(L10n.t(""), text: $ftpPassword)
                                             .textInputAutocapitalization(.never)
                                             .autocorrectionDisabled()
                                     }
@@ -145,7 +145,7 @@ struct CreateWebsiteView: View {
                                                optionLabels: sslOptionLabels)
                             }
                         } header: {
-                            Text("HTTPS")
+                            Text(L10n.t("HTTPS"))
                         }
 
                         Section {
@@ -420,7 +420,7 @@ struct CreateWebsiteView: View {
                     }
                     .buttonStyle(.borderless)
                 }) {
-                    SecureField("", text: $dbPassword)
+                    SecureField(L10n.t(""), text: $dbPassword)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }

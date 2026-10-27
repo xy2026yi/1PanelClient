@@ -729,7 +729,7 @@ struct CreateCronjobView: View {
                     .buttonStyle(.borderless)
                     .accessibilityLabel(L10n.t("选择目录"))
                 }) {
-                    TextField("", text: $dirSourceText)
+                    TextField(L10n.t(""), text: $dirSourceText)
                         .keyboardType(.URL)
                         .focused($dirFieldFocused)
                         .textInputAutocapitalization(.never)

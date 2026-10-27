@@ -412,7 +412,7 @@ struct BackupAccountEditView: View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Token")
+                    Text(L10n.t("Token"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Spacer()

@@ -362,7 +362,7 @@ struct AIAgentRow: View {
                 }
                 HStack(spacing: 8) {
                     Text(agent.providerName ?? agent.provider ?? "-")
-                    Text("·")
+                    Text(L10n.t("·"))
                     Text(agent.model ?? "-")
                         .lineLimit(1)
                 }

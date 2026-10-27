@@ -125,7 +125,7 @@ struct ProcessView: View {
     // MARK: - 模式切换（固定顶分段条，KVM/运行环境同款）
 
     private var modePicker: some View {
-        Picker("", selection: $monitor.mode) {
+        Picker(L10n.t(""), selection: $monitor.mode) {
             // 仅进程/网络：会话模式（type=ssh）由 SSH 服务管理的会话页专用，不进本页切换器
             ForEach([ProcessMonitor.MonitorMode.processes, .network]) { m in
                 Text(L10n.t(m.rawValue)).tag(m)
@@ -254,7 +254,7 @@ private struct ProcessRow: View {
                     .font(.body.bold())
                     .lineLimit(1)
                 Spacer()
-                Text("PID \(process.pid)")
+                Text(verbatim: "PID \(process.pid)")
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
             }
@@ -265,7 +265,7 @@ private struct ProcessRow: View {
                     .foregroundStyle(.secondary)
 
                 if let threads = process.numThreads, threads > 1 {
-                    Label("\(threads)", systemImage: "circle.hexagongrid.fill")
+                    Label(String(threads), systemImage: "circle.hexagongrid.fill")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -302,7 +302,7 @@ private struct NetworkRow: View {
                     .font(.body.bold())
                     .lineLimit(1)
                 Spacer()
-                Text("PID \(connection.pid)")
+                Text(verbatim: "PID \(connection.pid)")
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
             }
@@ -317,7 +317,7 @@ private struct NetworkRow: View {
 
                 Spacer()
 
-                Text("\(connection.localaddr.ip):\(connection.localaddr.port)")
+                Text(verbatim: "\(connection.localaddr.ip):\(connection.localaddr.port)")
                     .font(.caption2.monospaced())
                     .foregroundStyle(.primary)
                 Image(systemName: "arrow.right")
@@ -450,7 +450,7 @@ private struct ProcessDetailView: View {
                                 .truncationMode(.head)
                             Spacer()
                             if let fd = file.fd {
-                                Text("fd \(fd)")
+                                Text(verbatim: "fd \(fd)")
                                     .font(.caption2.monospaced())
                                     .foregroundStyle(.secondary)
                             }

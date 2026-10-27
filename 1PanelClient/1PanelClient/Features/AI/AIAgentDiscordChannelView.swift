@@ -117,7 +117,7 @@ struct AIAgentDiscordChannelView: View {
                 }
             }
         }
-        .navigationTitle("Discord")
+        .navigationTitle(L10n.t("Discord"))
         .navigationBarTitleDisplayMode(.inline)
         .formWidthLimit()
         .toolbar {
@@ -206,7 +206,7 @@ struct AIAgentDiscordChannelView: View {
                     }
                     // OpenClaw Bot 状态开关：默认 Bot 镜像顶层开关，其余行内即时提交
                     if isOpenClaw {
-                        Toggle("", isOn: botEnabledBinding(bot))
+                        Toggle(L10n.t(""), isOn: botEnabledBinding(bot))
                             .labelsHidden()
                             .disabled(isSaving)
                             .accessibilityLabel(L10n.t("启用"))

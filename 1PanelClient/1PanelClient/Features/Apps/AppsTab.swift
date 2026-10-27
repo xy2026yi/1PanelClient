@@ -379,7 +379,7 @@ struct AppRow: View {
 
                 HStack(spacing: 8) {
                     if let v = app.version, !v.isEmpty {
-                        Text("v\(v)")
+                        Text(verbatim: "v\(v)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

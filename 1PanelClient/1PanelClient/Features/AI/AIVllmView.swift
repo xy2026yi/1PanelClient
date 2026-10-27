@@ -216,7 +216,7 @@ struct AIVllmView: View {
                 instanceList
             }
         }
-        .navigationTitle("vLLM")
+        .navigationTitle(L10n.t("vLLM"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -468,7 +468,7 @@ private struct VllmInstanceRow: View {
                     StatusBadge(text: status, color: statusColor)
                 }
                 if let port = instance.port {
-                    Text(":\(port)")
+                    Text(verbatim: ":\(port)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.tertiary)
                 }

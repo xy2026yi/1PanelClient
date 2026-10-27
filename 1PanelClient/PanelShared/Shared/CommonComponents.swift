@@ -238,9 +238,9 @@ struct PasswordInputRow: View {
         }) {
             Group {
                 if showPassword {
-                    TextField("", text: $password)
+                    TextField(L10n.t(""), text: $password)
                 } else {
-                    SecureField("", text: $password)
+                    SecureField(L10n.t(""), text: $password)
                 }
             }
             .textInputAutocapitalization(.never)
@@ -552,7 +552,7 @@ extension View {
 
 /// 高危操作确认弹窗模板：输入 expectedText 指定的文本（如名称或「立即重启」）后才能点击确认。
 /// 「删除数据库/用户/任务」「面板重启确认」等弹窗的统一样式；如需附加选项（Toggle 等），
-/// 通过 `options` 传入额外的 Form 内容（如 `Section("选项") { Toggle(...) }`）。
+/// 通过 `options` 传入额外的 Form 内容（如 `Section(L10n.t("选项")) { Toggle(...) }`）。
 ///
 /// 使用方式：
 /// ```

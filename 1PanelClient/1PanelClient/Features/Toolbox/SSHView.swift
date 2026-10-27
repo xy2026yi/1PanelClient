@@ -419,7 +419,7 @@ struct SSHFullConfigView: View {
                 CodeEditorArea(text: $configText)
             }
         }
-        .navigationTitle("sshd_config")
+        .navigationTitle(L10n.t("sshd_config"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

@@ -170,7 +170,7 @@ struct KVMISORow: View {
                     StatusBadge(text: KVMISOType.display(iso.type), color: .indigo)
                     if let size = iso.size, size > 0 {
                         let parts = MetricFormat.byteParts(size)
-                        Text("\(parts.value) \(parts.unit)")
+                        Text(verbatim: "\(parts.value) \(parts.unit)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -379,7 +379,7 @@ struct KVMISOFormView: View {
                             Spacer()
                             if let pickedFile {
                                 let parts = MetricFormat.byteParts(pickedFileSize)
-                                Text("\(pickedFile.lastPathComponent) · \(parts.value) \(parts.unit)")
+                                Text(verbatim: "\(pickedFile.lastPathComponent) · \(parts.value) \(parts.unit)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
@@ -418,7 +418,7 @@ struct KVMISOFormView: View {
                     HStack {
                         Text(L10n.t("上传中"))
                         Spacer()
-                        Text("\(Int(uploadProgress * 100))%")
+                        Text(verbatim: "\(Int(uploadProgress * 100))%")
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
@@ -657,7 +657,7 @@ struct KVMISODownloadProgressRow: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer()
-                        Text("\(Int(item.percent ?? 0))%")
+                        Text(verbatim: "\(Int(item.percent ?? 0))%")
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
@@ -669,7 +669,7 @@ struct KVMISODownloadProgressRow: View {
                     if let written = item.written, let total = item.total, total > 0 {
                         let w = MetricFormat.byteParts(Int64(written))
                         let t = MetricFormat.byteParts(Int64(total))
-                        Text("\(w.value) \(w.unit) / \(t.value) \(t.unit)")
+                        Text(verbatim: "\(w.value) \(w.unit) / \(t.value) \(t.unit)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

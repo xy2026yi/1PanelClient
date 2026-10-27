@@ -291,7 +291,7 @@ struct AIVllmMonitorView: View {
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text("—").foregroundStyle(.secondary)
+                    Text(L10n.t("—")).foregroundStyle(.secondary)
                 }
             }
 

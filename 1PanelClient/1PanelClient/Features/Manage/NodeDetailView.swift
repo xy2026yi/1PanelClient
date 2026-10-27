@@ -223,7 +223,7 @@ struct NodeDetailView: View {
                                 color: NodeUI.statusColor(vm.current?.status ?? item.status))
                 }
                 HStack(spacing: 8) {
-                    Text("\(item.name).\(item.addr ?? "")")
+                    Text(verbatim: "\(item.name).\(item.addr ?? "")")
                     if item.isXpack == true {
                         StatusBadge(text: L10n.t("专业版已启用"), color: .purple)
                     } else {
@@ -268,7 +268,7 @@ struct NodeDetailView: View {
                     .font(.caption.monospacedDigit())
                     .frame(width: 52, alignment: .trailing)
             } else {
-                Text("—")
+                Text(L10n.t("—"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()

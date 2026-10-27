@@ -375,7 +375,7 @@ struct AIAccountRow: View {
                 }
                 HStack(spacing: 8) {
                     Text(account.providerName ?? account.provider)
-                    Text("·")
+                    Text(L10n.t("·"))
                     Text(account.apiType ?? "")
                         .lineLimit(1)
                 }

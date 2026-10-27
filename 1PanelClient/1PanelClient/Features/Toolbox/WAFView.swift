@@ -49,7 +49,7 @@ struct WAFView: View {
                 }
             }
         }
-        .navigationTitle("WAF")
+        .navigationTitle(L10n.t("WAF"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await vm.loadAll() }
         .task {
@@ -114,13 +114,13 @@ struct WAFView: View {
             Section {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("WAF").font(.headline)
+                        Text(L10n.t("WAF")).font(.headline)
                         if let v = vm.status?.openrestyVersion {
-                            Text("OpenResty \(v)").font(.caption).foregroundStyle(.secondary)
+                            Text(verbatim: "OpenResty \(v)").font(.caption).foregroundStyle(.secondary)
                         }
                     }
                     Spacer()
-                    Toggle("", isOn: Binding(
+                    Toggle(L10n.t(""), isOn: Binding(
                         get: { vm.status?.open ?? false },
                         set: { newVal in
                             pendingAction = newVal ? "on" : "off"

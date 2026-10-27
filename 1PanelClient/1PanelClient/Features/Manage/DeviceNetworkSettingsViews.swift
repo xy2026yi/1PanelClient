@@ -100,7 +100,7 @@ struct DeviceDNSSettingsView: View {
                 .background(Color(.systemGroupedBackground))
             }
         }
-        .navigationTitle("DNS")
+        .navigationTitle(L10n.t("DNS"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // 「完成」收起键盘。不能用 placement: .keyboard：iOS 26.5 上键盘工具栏
@@ -245,7 +245,7 @@ struct DeviceHostsSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Hosts")
+        .navigationTitle(L10n.t("Hosts"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

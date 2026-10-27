@@ -90,7 +90,7 @@ struct WAFBlackWhiteView: View {
             IconBadge(systemName: icon, color: color, size: 34, cornerRadius: Radius.small)
             Text(title)
             Spacer()
-            Toggle("", isOn: Binding(
+            Toggle(L10n.t(""), isOn: Binding(
                 get: { item?.isOn ?? false },
                 set: { newVal in
                     Task { await vm.toggleRule(scope: scope, state: newVal ? "on" : "off") }

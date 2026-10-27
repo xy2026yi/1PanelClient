@@ -302,7 +302,7 @@ struct GPUMonitorView: View {
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 2) {
-                            Text("PID \(item.process.pid ?? 0)")
+                            Text(verbatim: "PID \(item.process.pid ?? 0)")
                                 .font(.caption.monospacedDigit())
                                 .foregroundStyle(.secondary)
                             if let mem = item.process.usedMemory, !mem.isEmpty {

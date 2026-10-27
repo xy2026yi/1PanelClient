@@ -42,7 +42,7 @@ struct TerminalHostsView: View {
             hostsSection
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("SSH")
+        .navigationTitle(L10n.t("SSH"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -261,7 +261,7 @@ struct SSHHostRow: View {
                         StatusBadge(text: group, color: .secondary)
                     }
                 }
-                Text("\(host.user ?? "—")@\(host.endpoint)")
+                Text(verbatim: "\(host.user ?? "—")@\(host.endpoint)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if let desc = host.description, !desc.isEmpty {

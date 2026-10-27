@@ -97,7 +97,7 @@ struct WebsiteDetailView: View {
                     } label: {
                         HStack {
                             HTTPSLinkIcon()
-                            Text("HTTPS")
+                            Text(L10n.t("HTTPS"))
                                 .foregroundStyle(.primary)
                             Spacer()
                             if d.webSiteSSLId ?? 0 > 0 {

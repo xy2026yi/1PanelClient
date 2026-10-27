@@ -251,7 +251,7 @@ struct RuntimeListRow: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if let version = entry.version, !version.isEmpty {
-                        Text("v\(version)")
+                        Text(verbatim: "v\(version)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

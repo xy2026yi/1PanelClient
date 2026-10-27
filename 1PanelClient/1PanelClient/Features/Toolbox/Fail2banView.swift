@@ -252,7 +252,7 @@ struct Fail2banView: View {
                 }
             }
         }
-        .navigationTitle("Fail2ban")
+        .navigationTitle(L10n.t("Fail2ban"))
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await vm.loadBase() }
         .task { await PageVMStore.shared.autoRefresh(vm: vm) { await vm.loadBase() } }
@@ -424,7 +424,7 @@ struct Fail2banNumberSheet: View {
         NavigationStack {
             Form {
                 Section(title) {
-                    TextField("", text: $input)
+                    TextField(L10n.t(""), text: $input)
                         .keyboardType(.numberPad)
                         .font(.dataMonospacedBody)
                         .onAppear { input = "\(Int(value))" }
@@ -587,7 +587,7 @@ struct Fail2banLogPathSheet: View {
         NavigationStack {
             Form {
                 Section(L10n.t("日志路径")) {
-                    TextField("/var/log/auth.log", text: $inputPath)
+                    TextField(L10n.t("/var/log/auth.log"), text: $inputPath)
                         .textFieldStyle(.roundedBorder)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)

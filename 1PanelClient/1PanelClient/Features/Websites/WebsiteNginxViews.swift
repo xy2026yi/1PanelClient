@@ -157,7 +157,7 @@ struct OpenRestyConfigView: View {
                 .background(Color(.systemGroupedBackground))
             }
         }
-        .navigationTitle("nginx.conf")
+        .navigationTitle(L10n.t("nginx.conf"))
         .navigationBarTitleDisplayMode(.inline)
         .toastOverlay(message: $vm.toastMessage)
         .toolbar {

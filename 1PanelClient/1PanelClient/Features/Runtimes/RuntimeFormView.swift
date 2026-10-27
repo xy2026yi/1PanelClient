@@ -363,7 +363,7 @@ struct RuntimeFormView: View {
     // MARK: - PHP 动态字段（formFields）+ 扩展模版
 
     private var phpSection: some View {
-        Section("PHP") {
+        Section(L10n.t("PHP")) {
             // 扩展源（7 项硬编码，选中同步 params.CONTAINER_PACKAGE_URL 与顶层 source）
             OutlinedPicker(label: L10n.t("扩展源"),
                            options: packageSources.map(\.url),

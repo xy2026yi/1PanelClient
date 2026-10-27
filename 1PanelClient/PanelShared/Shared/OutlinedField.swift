@@ -134,7 +134,7 @@ struct OutlinedTextField: View {
                     }
                 }
             }) {
-            TextField("", text: $text)
+            TextField(L10n.t(""), text: $text)
                 .keyboardType(keyboardType)
                 .focused($isFocused)
                 .disabled(disabled)
@@ -193,11 +193,11 @@ struct OutlinedPasswordField: View {
                 }
             }) {
                 ZStack {
-                    TextField("", text: $text)
+                    TextField(L10n.t(""), text: $text)
                         .opacity(showPlain ? 1 : 0)
                         .allowsHitTesting(showPlain)
                         .focused($isFocused)
-                    SecureField("", text: $text)
+                    SecureField(L10n.t(""), text: $text)
                         .opacity(showPlain ? 0 : 1)
                         .allowsHitTesting(!showPlain)
                         .focused($isFocused)
@@ -243,7 +243,7 @@ struct OutlinedUnitField: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }) {
-            TextField("", text: $display)
+            TextField(L10n.t(""), text: $display)
                 .keyboardType(keyboardType)
                 .focused($isFocused)
                 .textInputAutocapitalization(.never)

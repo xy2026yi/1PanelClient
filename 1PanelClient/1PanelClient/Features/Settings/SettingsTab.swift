@@ -132,7 +132,7 @@ struct SettingsTab: View {
             AboutSectionView(onOpen: { navPath.append(SettingsRoute.about) })
         }
         // 与管理页根部同款：无标题（原大标题「设置」已按需求移除）
-        .navigationTitle("")
+        .navigationTitle(L10n.t(""))
         .navigationBarTitleDisplayMode(.inline)
         // TabBar 上方留白：与首页/管理页 contentMargins 同一机制、同一数值——
         // safeAreaInset 底栏不产生滚动内容避让，缺它时末行被 Tab 栏遮住

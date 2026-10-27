@@ -134,7 +134,7 @@ struct KVMVMDetailView: View {
                         HStack(spacing: 8) {
                             Image(systemName: disk.device == "cdrom" ? "opticaldisc" : "internaldrive")
                                 .foregroundStyle(.secondary)
-                            Text("\(disk.target ?? "-") · \(disk.bus ?? "-") · \(disk.format ?? "-")")
+                            Text(verbatim: "\(disk.target ?? "-") · \(disk.bus ?? "-") · \(disk.format ?? "-")")
                                 .font(.subheadline.weight(.medium))
                             if disk.readOnly == true {
                                 StatusBadge(text: L10n.t("只读"), color: .secondary)
@@ -156,7 +156,7 @@ struct KVMVMDetailView: View {
             Section {
                 ForEach(Array(interfaces.enumerated()), id: \.offset) { _, iface in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(iface.source ?? "-") · \(iface.model ?? "-")")
+                        Text(verbatim: "\(iface.source ?? "-") · \(iface.model ?? "-")")
                             .font(.subheadline.weight(.medium))
                         HStack(spacing: 8) {
                             Text(iface.mac ?? "-")

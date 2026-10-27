@@ -458,7 +458,7 @@ struct ContainerMonitorChart: View {
     private func tooltip(_ entries: [(title: String, text: String, color: Color, value: Double)]) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             ForEach(entries, id: \.title) { entry in
-                Text("\(entry.title) \(entry.text)")
+                Text(verbatim: "\(entry.title) \(entry.text)")
                     .monospacedDigit()
                     .foregroundStyle(entry.color)
                     .lineLimit(1)

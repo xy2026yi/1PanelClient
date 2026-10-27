@@ -712,9 +712,9 @@ struct ChangePasswordSheet: View {
                     }) {
                         Group {
                             if showNew {
-                                TextField("", text: $newPassword)
+                                TextField(L10n.t(""), text: $newPassword)
                             } else {
-                                SecureField("", text: $newPassword)
+                                SecureField(L10n.t(""), text: $newPassword)
                             }
                         }
                         .autocorrectionDisabled()
@@ -835,9 +835,9 @@ struct RedisPasswordSheet: View {
                 }) {
                     Group {
                         if showNew {
-                            TextField("", text: $newPassword)
+                            TextField(L10n.t(""), text: $newPassword)
                         } else {
-                            SecureField("", text: $newPassword)
+                            SecureField(L10n.t(""), text: $newPassword)
                         }
                     }
                     .autocorrectionDisabled()

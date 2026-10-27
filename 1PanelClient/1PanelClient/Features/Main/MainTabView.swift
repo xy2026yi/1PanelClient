@@ -199,7 +199,7 @@ struct MainTabView: View {
     /// sidebarRail 图标栏，背景上下出血铺满全高
     private var sidebar: some View {
         VStack(spacing: 0) {
-            Text("1Panel")
+            Text(L10n.t("1Panel"))
                 .font(.headline)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
@@ -438,7 +438,7 @@ struct WelcomeView: View {
                     .foregroundStyle(.tint)
 
                 VStack(spacing: 8) {
-                    Text("1Panel Client")
+                    Text(L10n.t("1Panel Client"))
                         .font(.largeTitle.bold())
                     Text(L10n.t("管理你的 1Panel 服务器"))
                         .font(.body)
@@ -460,7 +460,7 @@ struct WelcomeView: View {
                 .padding(.bottom, 40)
             }
             .contentWidthLimit(420)
-            .navigationTitle("")
+            .navigationTitle(L10n.t(""))
             .sheet(isPresented: $showAdd) {
                 ServerEditView(manager: manager)
             }

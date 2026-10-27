@@ -153,7 +153,7 @@ struct WebsiteLbsView: View {
                         .lineLimit(1)
                 }
                 if (item.servers?.count ?? 0) > 3 {
-                    Text("…")
+                    Text(L10n.t("…"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

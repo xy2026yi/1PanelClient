@@ -210,7 +210,7 @@ struct KVMOrphansView: View {
                     HStack(spacing: 8) {
                         if let size = item.size, size >= 0 {
                             let parts = MetricFormat.byteParts(size)
-                            Text("\(parts.value) \(parts.unit)")
+                            Text(verbatim: "\(parts.value) \(parts.unit)")
                         }
                         if let time = item.modifiedAtText {
                             Text(time)

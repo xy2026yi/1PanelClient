@@ -14,6 +14,8 @@ sync-strings.py — L10n 字符串目录同步工具
 规则：
   - 提取 L10n.t("…") / L10n.f("…") 的字符串字面量（含转义解析）
   - 含插值 \(…) 的字面量视为迁移遗漏，报告 ERROR（应改用 L10n.f + %@ 占位）
+  - 本地化上下文（Text/Label/TextField/navigationTitle/…）禁止裸字符串字面量：
+    文案一律 L10n.t/f；语言无关数据拼装用 Text(verbatim:) / as String（2026-10 已全量迁移）
   - 新 key 以 state "new" 写入；已有条目保持不动（翻译不丢）
 """
 
@@ -27,100 +29,40 @@ ROOT = Path(__file__).resolve().parent.parent          # 1PanelClient/
 SRC_DIRS = [ROOT / "1PanelClient", ROOT / "PanelShared"]
 XCSTRINGS = ROOT / "PanelShared" / "Shared" / "Localization" / "Localizable.xcstrings"
 
-# 运行时动态查表的 key（enum rawValue 经 L10n.t(x.rawValue) 使用，静态扫描不可见）
-# 动态引用白名单：经「独立带引号字面量」验证为动态喂入 L10n 的键
-#（三元首参 / 枚举 rawValue / 本地元组表），静态提取器抓不到，勿手动删减
+# 运行时动态查表的 key（enum rawValue / 三元首参 / 本地元组表 喂入 L10n，静态扫描不可见）。
+# 2026-10 裸字面量迁移后收敛（166→91）：键一旦在源码以 L10n.t/f 字面量出现，即可从这里
+# 移除（未引用检查会自然接管）；新增动态键须验证确为运行时喂入后再加
 DYNAMIC_KEYS = {
     "*",
-    "-",
-    "..",
     "/home/user/privkey.pem",
-    "/var/log/auth.log",
-    "100",
-    "1000",
-    "1Panel",
-    "1Panel Client",
     "1Panel Server",
-    "200",
-    "30",
     "360搜索",
-    "500",
-    "Body",
-    "CDN",
     "Container",
-    "DNS",
-    "Discord",
-    "Docker",
-    "FTP",
-    "Fail2ban",
     "GB",
-    "GitHub",
-    "HSTS",
-    "HTTP",
-    "HTTP/3 (QUIC)",
-    "HTTPS",
-    "Headers",
-    "Hosts",
-    "IPv4",
-    "IPv6",
     "Innodb索引命中率",
     "KB",
-    "New",
-    "Ollama",
-    "QQ",
     "Redis 的内存消耗峰值",
     "SOCKS5",
-    "SWAP",
     "Scheduled Task",
-    "TLSv1.2",
-    "TLSv1.3",
-    "TTY",
-    "Telegram",
-    "Token",
-    "URL",
-    "User-Agent",
-    "WAF",
     "Website",
-    "docker-compose",
-    "docker-compose.yml",
-    "experimental",
-    "ext4",
     "file.txt",
     "folder_name",
-    "gzip",
-    "ip6tables",
-    "iptables",
-    "nginx.conf",
-    "sshd_config",
-    "unix:///var/run/docker.sock",
-    "vLLM",
-    "xfs",
-    "·",
-    "—",
-    "••••••••",
-    "…",
     "不授权",
     "今日头条",
     "任务「%@」停用失败：%@",
     "任务「%@」启用失败：%@",
-    "内存",
     "内存碎片率",
-    "分钟",
-    "创建",
     "创建临时表到磁盘",
     "卸载插件 %@",
     "压缩率",
     "反向代理已保存",
     "反向代理已创建",
-    "发送",
-    "名称",
     "向操作系统申请的内存大小",
     "启动 / 停止 / 重启 / 关闭指定容器",
     "启动或停止指定网站",
     "在线检查与 CPU / 内存 / 负载概览",
     "客户端请求的头buffer大小",
     "容器操作",
-    "小时",
     "已停用 %ld 个任务",
     "已关闭 SSL",
     "已关闭反向代理",
@@ -139,15 +81,11 @@ DYNAMIC_KEYS = {
     "当前监听端口",
     "必应",
     "总连接数",
-    "所有人(%)",
     "手动触发一次计划任务",
     "手机上传",
     "执行计划任务",
-    "指定IP",
     "排序后的合并次数",
-    "接收",
     "搜狗",
-    "日志",
     "更新插件 %@",
     "更新（%ld）",
     "更新（所有）",
@@ -158,16 +96,12 @@ DYNAMIC_KEYS = {
     "服务器文件",
     "服务器概览",
     "服务器每秒钟执行的命令数量",
-    "机构详情",
     "查找数据库键命中率",
     "查找数据库键失败的次数",
     "查找数据库键成功的次数",
     "查询缓存命中率",
     "检查服务器状态",
-    "每周",
-    "每天",
     "每小时",
-    "每月",
     "每秒事务",
     "每秒查询",
     "没有使用索引的量",
@@ -175,25 +109,18 @@ DYNAMIC_KEYS = {
     "留空使用当前服务器",
     "百度",
     "神马搜索",
-    "私钥",
-    "秒",
     "粘贴内容",
     "索引命中率",
     "线程缓存命中率",
     "网站启停",
     "网站操作",
-    "网络",
-    "证书",
-    "证书信息",
     "读取 CPU / 内存 / 负载的当前值",
     "账号已保存",
     "账号已创建",
     "运行以来执行过的命令的总数量",
     "运行以来连接过的客户端的总数量",
-    "进程",
     "连接的客户端数量",
     "连接超时时间",
-    "选择",
     "重定向已保存",
     "重定向已创建",
     "锁表次数",
@@ -202,6 +129,35 @@ DYNAMIC_KEYS = {
 CALL_RE = re.compile(r'L10n\.[tf]\s*\(\s*"')
 # 字符串字面量扫描：起始引号后逐字符处理转义与插值
 LIT_START = re.compile(r'"')
+
+# 裸字面量守卫（2026-10 全量迁移后归零，防复发）：本地化上下文首参为裸字符串字面量
+# 即违规——提取已关（三开关），裸字面量不会进目录，en 将静默回落中文。拼接表达式
+# （"a" + L10n.t(…)）、Text(verbatim:)/as String 写法均不会被命中
+BARE_LIT_RE = re.compile(
+    r'\b(?:Text|Label|TextField|SecureField|Toggle|Button|Picker|Menu|Link|Stepper'
+    r'|Section|LabeledContent|navigationTitle|alert|confirmationDialog|help)\s*\(\s*"'
+)
+
+
+def scan_bare_literals(text: str, rel: str) -> list:
+    """扫描本地化上下文中的裸字符串字面量位点（返回「文件:行号」列表）。
+
+    行级预过滤去掉 // 注释行（保留行结构，行号不漂移）。
+    """
+    code = "\n".join(
+        "" if line.lstrip().startswith("//") else line for line in text.splitlines()
+    )
+    out = []
+    for m in BARE_LIT_RE.finditer(code):
+        i, n = m.end(), len(code)
+        while i < n and code[i] != '"':  # 跳过转义与插值，定位闭引号
+            i += 2 if code[i] == "\\" else 1
+        j = i + 1
+        while j < n and code[j] in " \t\n":
+            j += 1
+        if j < n and code[j] in ",)":
+            out.append(f"{rel}:{code[:m.start()].count(chr(10)) + 1}")
+    return out
 
 
 def extract_keys_from_source(text: str, rel: str, errors: list) -> set:
@@ -257,10 +213,21 @@ def main() -> int:
 
     errors, warnings = [], []
     keys = set()
+    violations = []
     for d in SRC_DIRS:
         for f in sorted(d.rglob("*.swift")):
             rel = f.relative_to(ROOT)
-            keys |= extract_keys_from_source(f.read_text(encoding="utf-8"), str(rel), errors)
+            src = f.read_text(encoding="utf-8")
+            keys |= extract_keys_from_source(src, str(rel), errors)
+            violations += scan_bare_literals(src, str(rel))
+
+    if violations:
+        sample = ", ".join(violations[:8])
+        more = " …" if len(violations) > 8 else ""
+        errors.append(
+            f"本地化上下文存在 {len(violations)} 处裸字符串字面量（文案改 L10n.t/f，"
+            f"数据拼装改 Text(verbatim:)/as String）: {sample}{more}"
+        )
 
     catalog = json.loads(XCSTRINGS.read_text(encoding="utf-8"))
     strings: dict = catalog.get("strings", {})

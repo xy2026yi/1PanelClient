@@ -283,7 +283,7 @@ struct AIOllamaView: View {
                 }
             }
         }
-        .navigationTitle("Ollama")
+        .navigationTitle(L10n.t("Ollama"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if vm.isInstalled {

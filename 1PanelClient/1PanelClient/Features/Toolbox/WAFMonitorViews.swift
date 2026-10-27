@@ -253,7 +253,7 @@ struct WAFDayBarChart: View {
     }
 
     private func bubble(_ item: (day: String, value: Int)) -> some View {
-        Text("\(item.value)")
+        Text(verbatim: "\(item.value)")
             .font(.caption.bold())
             .monospacedDigit()
             .padding(.horizontal, 8)
@@ -418,7 +418,7 @@ struct WAFInterceptLogDetailView: View {
 
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("HTTP")
+                            Text(L10n.t("HTTP"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             if let log = d.nginxLog, !log.isEmpty {
@@ -427,7 +427,7 @@ struct WAFInterceptLogDetailView: View {
                                     .textSelection(.enabled)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             } else {
-                                Text("-")
+                                Text(L10n.t("-"))
                                     .foregroundStyle(.secondary)
                             }
                         }
@@ -541,13 +541,13 @@ struct WAFBlockRecordsView: View {
             }
             HStack(spacing: 12) {
                 if let count = item.count {
-                    Text("\(L10n.t("封锁次数")): \(count)")
+                    Text(verbatim: "\(L10n.t("封锁次数")): \(count)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
                 if let until = WAFTime.short(item.untilTime) {
-                    Text("\(L10n.t("封锁至")): \(until)")
+                    Text(verbatim: "\(L10n.t("封锁至")): \(until)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

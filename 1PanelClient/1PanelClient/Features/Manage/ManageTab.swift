@@ -87,7 +87,7 @@ struct ManageTab: View {
             }
             // 内容超屏后为底部自定义 Tab 栏留出滚动空间（与首页/设置页的处理一致）
             .contentMargins(.bottom, 60, for: .scrollContent)
-            .navigationTitle("")
+            .navigationTitle(L10n.t(""))
             .navigationBarTitleDisplayMode(.inline)
             // 不加 formWidthLimit：侧栏已占 320pt，内容区本身不宽，
             // 再限宽居中会左右露出大空隙、且与首页宽度不一致
@@ -383,7 +383,7 @@ struct ManageEditView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Toggle("", isOn: Binding(
+            Toggle(L10n.t(""), isOn: Binding(
                 get: { prefs.isEnabled(item) },
                 set: { prefs.setEnabled($0, for: item) }
             ))

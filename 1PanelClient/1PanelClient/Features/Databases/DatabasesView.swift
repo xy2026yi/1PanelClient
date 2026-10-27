@@ -390,7 +390,7 @@ struct DatabaseSystemRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(system.displayName).font(.headline)
                 if let v = system.version, !v.isEmpty {
-                    Text("v\(v)").font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: "v\(v)").font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()

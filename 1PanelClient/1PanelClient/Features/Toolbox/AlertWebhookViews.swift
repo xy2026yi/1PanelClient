@@ -39,7 +39,7 @@ struct AlertWebhookBodyView: View {
                 fieldsSection
             }
         }
-        .navigationTitle("Body")
+        .navigationTitle(L10n.t("Body"))
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: config.presetEnum) { _, newPreset in
             if newPreset != .custom, config.bodyTypeEnum != .json {
@@ -183,7 +183,7 @@ struct AlertWebhookHeadersView: View {
                 }
             }
         }
-        .navigationTitle("Headers")
+        .navigationTitle(L10n.t("Headers"))
         .navigationBarTitleDisplayMode(.inline)
     }
 

@@ -117,7 +117,7 @@ struct WAFGlobalConfigView: View {
                         WAFCdnSettingsView(vm: vm, server: server, config: config.cdn)
                     } label: {
                         HStack {
-                            Text("CDN")
+                            Text(L10n.t("CDN"))
                             Spacer()
                             // config/global 的 cdn 块（state/type）不随 cdn/update/state
                             // 更新，角标可见性与 type 均以 vm 经 /cdn 读到的为准
@@ -176,7 +176,7 @@ struct WAFGlobalConfigView: View {
         HStack {
             Text(title)
             Spacer()
-            Toggle("", isOn: Binding(
+            Toggle(L10n.t(""), isOn: Binding(
                 get: { item?.isOn ?? false },
                 set: { newVal in
                     Task { await vm.toggleRule(scope: scope, state: newVal ? "on" : "off") }

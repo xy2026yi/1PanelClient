@@ -581,7 +581,7 @@ private struct BackupRecordCard: View {
                     if progress >= 0 {
                         ProgressView(value: progress)
                             .progressViewStyle(.linear)
-                        Text("\(Int(progress * 100))%")
+                        Text(verbatim: "\(Int(progress * 100))%")
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     } else {
@@ -771,11 +771,11 @@ case hour = "小时"
                         HStack {
                             Text(L10n.t("超时时间"))
                             Spacer()
-                            TextField("30", value: $timeoutValue, format: .number)
+                            TextField(L10n.t("30"), value: $timeoutValue, format: .number)
                                 .keyboardType(.numberPad)
                                 .multilineTextAlignment(.trailing)
                                 .frame(width: 64)
-                            Picker("", selection: $timeoutUnit) {
+                            Picker(L10n.t(""), selection: $timeoutUnit) {
                                 ForEach(TimeoutUnit.allCases) { u in
                                     Text(L10n.t(u.rawValue)).tag(u)
                                 }
