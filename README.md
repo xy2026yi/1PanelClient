@@ -9,7 +9,7 @@ Unofficial third-party iOS client for [1Panel](https://1panel.cn) — the open-s
 
 ## 面板版本适配 / Panel Version Compatibility
 
-当前适配的 1Panel 面板版本为 v2.4.1 **（防火墙模块基于 v2.3.0 重构后 API，v2.4.0 进一步移除规则同步/纳管；旧版面板进入防火墙页会提示升级）**。
+当前适配的 1Panel 面板版本为 v2.5.1 **（防火墙模块基于 v2.3.0 重构后 API，v2.4.0 进一步移除规则同步/纳管；KVM 虚拟机自 v2.5.0 起改走社区版接口；vLLM 实例监控随面板迁入专业版，客户端已下线；旧版面板进入相关页面会提示升级）**。
 
 接口请求与页面显示均基于该版本抓包对齐；面板版本过高或过低时，接口字段口径可能不一致，导致数据显示异常或部分功能不可用。遇到显示 / 功能问题时，请先确认服务端面板版本是否为适配版本。
 
@@ -24,8 +24,9 @@ Unofficial third-party iOS client for [1Panel](https://1panel.cn) — the open-s
 | v0.2.5 | v2.4.0 – v2.4.1 | |
 | v0.2.6 | v2.4.0 – v2.4.1 | 新增账号密码引导登录 |
 | v0.2.7 | v2.4.1 | 现行（创建网站新增运行环境类型；运行环境支持 Java/.NET；日志记录三段合一并支持清空/导出） |
+| v0.2.8（待发布） | v2.5.1 | KVM 虚拟机适配社区版接口（数量上限提示 / 一键安装依赖）；计划任务访问 URL 支持逐地址 User-Agent；GPU 环境检查；飞书频道内置托管与旧插件切换；应用图标外链不透传面板凭据；接口密钥「永不过期」修复 |
 
-This client is currently aligned with 1Panel **v2.4.1** (the firewall module targets the v2.3.0+ rebuilt API without rule sync/adopt; older panels are prompted to upgrade).
+This client is currently aligned with 1Panel **v2.5.1** (the firewall module targets the v2.3.0+ rebuilt API without rule sync/adopt; KVM uses the community-edition API since v2.5.0; vLLM instance monitoring was moved into the Pro edition upstream and has been removed from the client; older panels are prompted to upgrade).
 Requests and UI are aligned against this version via packet captures; if the panel version is newer or older, API field shapes may differ, causing display issues or unavailable features. Each release's notes (and the AltStore update prompt) state the panel version it targets.
 
 ## 文档 / Documentation

@@ -38,7 +38,7 @@ Built natively with Swift + SwiftUI, it manages your servers remotely via the 1P
 - Fail2ban (blocklists / config editing), FTP (account management), antivirus (ClamAV rules / reports), process supervisor, disk management (partition / mount), cache cleanup
 
 **Advanced**
-- KVM virtual machine management (1Panel Pro): VM create / power / edit / delete / convert-to-template, VNC console (in-house RFB over WebSocket: Tight / hextile / RAW decoding, touch & hardware-keyboard input), monitoring charts, snapshots, disk resize, ISO images (local upload / remote download), templates, networks (NAT / Bridge / Macvtap) & storage pools, orphaned-data cleanup
+- KVM virtual machine management (available in the community edition since panel v2.5.0, previously 1Panel Pro only; the community edition allows 1 VM): VM create / power / edit / delete / convert-to-template, VNC console (in-house RFB over WebSocket: Tight / hextile / RAW decoding, touch & hardware-keyboard input), monitoring charts, snapshots, disk resize, ISO images (local upload / remote download), templates, networks (NAT / Bridge / Macvtap) & storage pools, orphaned-data cleanup
 - GPU monitoring, WAF (status / monitoring / blocklists & IP groups / per-site / global config), website monitoring, multi-node management (1Panel Pro; the whole app follows the current node)
 
 **Panel**
