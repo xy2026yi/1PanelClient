@@ -521,6 +521,30 @@ struct KVMModelsTests {
         #expect(withVM.countLimit == 5)
     }
 
+    @Test("启用 libvirt 服务入口：libvirt 已安装但未运行才给出（网页端 canEnableDependency 同口径）")
+    func enableLibvirtEntry() throws {
+        func environment(_ json: String) throws -> KVMEnvironment {
+            try JSONDecoder().decode(KVMEnvironment.self, from: Data(json.utf8))
+        }
+        // libvirt 已安装、未运行：其余项（KVM 设备 / 存储目录）是否就绪不影响入口
+        let installedInactive = try environment(
+            #"{"arch":"amd64","archSupported":true,"ready":false,"libvirtExist":true,"libvirtActive":false,"kvmExist":false,"storageExist":false}"#)
+        #expect(installedInactive.canEnableLibvirt)
+        // 已安装且运行中：无可启用之物
+        let running = try environment(#"{"libvirtExist":true,"libvirtActive":true}"#)
+        #expect(!running.canEnableLibvirt)
+        // libvirt 未安装：接口只做服务启动（缺失时服务端返回 ErrRecordNotFound），不出入口
+        let notInstalled = try environment(
+            #"{"arch":"amd64","archSupported":true,"ready":false,"libvirtExist":false,"libvirtActive":false,"kvmExist":false,"storageExist":false}"#)
+        #expect(!notInstalled.canEnableLibvirt)
+        // 架构不支持：服务端提前返回，仅 arch 字段
+        let unsupportedArch = try environment(#"{"arch":"386","archSupported":false,"ready":false}"#)
+        #expect(!unsupportedArch.canEnableLibvirt)
+        // 仅 active 为真（未下发 exist）视为运行中，不出入口
+        let activeOnly = try environment(#"{"libvirtActive":true}"#)
+        #expect(!activeOnly.canEnableLibvirt)
+    }
+
     // MARK: 概览统计（网页端同源数据，抓包 2026-10-24 数值逐项核对）
 
     private func makeVM(_ id: Int, status: String, cpu: Int? = nil, memory: Int? = nil) -> KVMVirtualMachine {

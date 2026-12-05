@@ -3642,6 +3642,28 @@
         }
       }
     },
+    "libvirt 服务已启用，但依赖检查仍未通过，请查看各项状态。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The libvirt service has been started, but the dependency check still fails. Review each item above."
+          }
+        }
+      }
+    },
+    "libvirt 服务已安装但未运行，可一键启用后重新检测；其余未启用的依赖项需到面板网页端处理。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The libvirt service is installed but not running. Start it with one tap, then recheck; any other missing dependencies must be set up in the panel web UI."
+          }
+        }
+      }
+    },
     "libvirt 注册" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6476,17 +6498,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dependency check failed; the feature is unavailable. Install dependencies from the web console, then retry."
-          }
-        }
-      }
-    },
-    "依赖检查未通过，功能暂不可用。可一键安装缺失的依赖（耗时较长，请勿离开本页），或到面板网页端处理。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The dependency check did not pass, so this feature is unavailable. Install the missing dependencies with one tap (this takes a while — do not leave this page), or handle it in the panel web UI."
           }
         }
       }
@@ -12673,6 +12684,17 @@
         }
       }
     },
+    "启用 libvirt 服务" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start libvirt Service"
+          }
+        }
+      }
+    },
     "启用任务" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14792,17 +14814,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install runs as an async task; uninstall applies immediately"
-          }
-        }
-      }
-    },
-    "安装依赖" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Install dependencies"
           }
         }
       }

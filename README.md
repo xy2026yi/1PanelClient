@@ -24,7 +24,7 @@ Unofficial third-party iOS client for [1Panel](https://1panel.cn) — the open-s
 | v0.2.5 | v2.4.0 – v2.4.1 | |
 | v0.2.6 | v2.4.0 – v2.4.1 | 新增账号密码引导登录 |
 | v0.2.7 | v2.4.1 | 现行（创建网站新增运行环境类型；运行环境支持 Java/.NET；日志记录三段合一并支持清空/导出） |
-| v0.2.8（待发布） | v2.5.1 | KVM 虚拟机适配社区版接口（数量上限提示 / 一键安装依赖）；计划任务访问 URL 支持逐地址 User-Agent；GPU 环境检查；飞书频道内置托管与旧插件切换；应用图标外链不透传面板凭据；接口密钥「永不过期」修复 |
+| v0.2.8（待发布） | v2.5.1 | KVM 虚拟机适配社区版接口（数量上限提示 / 一键启用 libvirt）；计划任务访问 URL 支持逐地址 User-Agent；GPU 环境检查；飞书频道内置托管与旧插件切换；应用图标外链不透传面板凭据；接口密钥「永不过期」修复；同步长请求超时修复（证书申请 / 模块安装等不再被 30 秒截断） |
 
 This client is currently aligned with 1Panel **v2.5.1** (the firewall module targets the v2.3.0+ rebuilt API without rule sync/adopt; KVM uses the community-edition API since v2.5.0; vLLM instance monitoring was moved into the Pro edition upstream and has been removed from the client; older panels are prompted to upgrade).
 Requests and UI are aligned against this version via packet captures; if the panel version is newer or older, API field shapes may differ, causing display issues or unavailable features. Each release's notes (and the AltStore update prompt) state the panel version it targets.

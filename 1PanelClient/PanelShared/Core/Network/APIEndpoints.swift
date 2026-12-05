@@ -754,7 +754,7 @@ enum APIEndpoint {
     // 不再受高级功能门禁；数量上限随 search 响应的 limit 下发（社区 1 / 专业 5 / 企业不限）
     // 任务类操作返回 {taskID}，进度走 logsTasksRead（operateNode=local）
     case kvmEnvironment            // GET  依赖检测（arch/kvm/libvirt/storage，ready 为总判定）
-    case kvmEnvironmentEnable      // POST 安装/启用依赖（同步阻塞，网页端 5 分钟超时）
+    case kvmEnvironmentEnable      // POST 启用运行环境：仅启动已安装的 libvirt 服务，不含安装（同步阻塞，网页端 5 分钟超时）
     case kvmSearch                 // POST 虚拟机分页 {page, pageSize, info}
     case kvmCreate                 // POST 创建虚拟机（全字段 + taskID；从模版启动携 templateID）
     case kvmUpdate                 // POST 编辑 {taskID, name, cpu, memory, isoPaths, network, bootOrder, autoStart, description}（仅 shut off）

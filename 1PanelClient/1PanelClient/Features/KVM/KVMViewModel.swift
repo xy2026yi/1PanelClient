@@ -208,8 +208,10 @@ final class KVMViewModel: ObservableObject {
         return vmTotal >= vmLimit
     }
 
-    /// 安装 / 启用虚拟机运行环境依赖（POST /vms/environment/enable）。同步阻塞接口，
-    /// 网页端给 5 分钟超时；完成后重测环境。返回是否启用成功
+    /// 启用虚拟机运行环境（POST /vms/environment/enable，面板 v2.5.x 社区版开放）。
+    /// 服务端只启动已安装的 libvirt 服务（不含安装动作），故入口仅在 libvirt 已安装
+    /// 且未运行时给出（KVMEnvironment.canEnableLibvirt）。同步接口，网页端给 5 分钟
+    /// 超时；完成后重测环境。返回环境是否已就绪
     @Published private(set) var isEnablingEnvironment = false
     @discardableResult
     func enableEnvironment() async -> Bool {
@@ -220,7 +222,11 @@ final class KVMViewModel: ObservableObject {
                 path: APIEndpoint.kvmEnvironmentEnable.path,
                 timeout: 300, as: EmptyResponse.self)
             await checkEnvironment()
-            return environment?.isReady == true
+            if environment?.isReady == true { return true }
+            // 启用成功但仍有缺失项（KVM 设备 / 存储目录等）：与网页端一致给出结果提示，
+            // 具体缺失项看依赖检查行
+            toastMessage = L10n.t("libvirt 服务已启用，但依赖检查仍未通过，请查看各项状态。")
+            return false
         } catch {
             guard !APIError.isCancellation(error) else { return false }
             alert(L10n.f("启用失败：%@", detail(error)))

@@ -6,7 +6,7 @@
 //  专业版 /xpack/vms/*，面板 v2.5.0 起下放社区版改挂 /vms——路由/DTO 同构、仅前缀变化，
 //  不再受高级功能门禁；数量上限随 search 的 limit 下发）：
 //  进页先 GET environment 做依赖门控——未就绪不可使用功能，仅显示 libvirt（详情
-//  /dev/kvm）/ storage（附目录路径）两行 已启用·未启用 提示 + 一键安装依赖 + 重新检测；
+//  /dev/kvm）/ storage（附目录路径）两行 已启用·未启用 提示 + 启用 libvirt 服务 + 重新检测；
 //  就绪后分段
 //  概览 / 虚拟机 / 镜像 / 模版 / 网络 / 存储池（概览为默认段，KVMOverviewView）。
 //  虚拟机段：卡片列表（每台一卡：点击卡进详情、长按弹操作菜单——电源 / 编辑 / 重命名 / 删除，
@@ -47,7 +47,7 @@ struct KVMView: View {
                         if vm.environment?.isReady == true { await vm.loadSegment() }
                     },
                     onEnable: {
-                        // 安装依赖为同步长请求；就绪后直接进入功能并加载当前段
+                        // 启用 libvirt 为同步请求；就绪后直接进入功能并加载当前段
                         if await vm.enableEnvironment() { await vm.loadSegment() }
                     })
             } else if vm.environment == nil, let err = vm.environmentError {
@@ -111,8 +111,10 @@ struct KVMView: View {
 
 /// 依赖未就绪：仅显示 libvirt / storage 两行 已启用·未启用 状态——libvirt 行
 /// 详情为 /dev/kvm（kvmMessage，KVM 设备并入 libvirt 行），storage 行附目录路径；
-/// 功能不可用，提供 一键安装依赖（POST /vms/environment/enable，面板 v2.5.x 社区版
-/// 开放）+ 重新检测。架构不支持（archSupported=false）时安装无从谈起，不出安装按钮
+/// 功能不可用，提供 重新检测；libvirt 已安装但未运行时另给「启用 libvirt 服务」
+///（POST /vms/environment/enable，面板 v2.5.x 社区版开放——网页端同款「启用」，
+/// 只启动服务、不含安装）。其余缺失依赖（libvirt 未安装 / KVM 设备 / 存储目录）
+/// 需到面板网页端处理
 struct KVMEnvironmentView: View {
     let environment: KVMEnvironment
     let isChecking: Bool
@@ -120,9 +122,10 @@ struct KVMEnvironmentView: View {
     let onRetry: () async -> Void
     var onEnable: (() async -> Void)? = nil
 
-    /// 架构受支持才可一键安装（其余缺失项均可在服务端补齐）
+    /// libvirt 已安装但未运行才出启用入口（网页端 canEnableDependency 同口径）；
+    /// 接口只做服务启动，libvirt 未安装时会被服务端以 ErrRecordNotFound 拒绝
     private var canEnable: Bool {
-        onEnable != nil && environment.archSupported != false
+        onEnable != nil && environment.canEnableLibvirt
     }
 
     var body: some View {
@@ -136,7 +139,7 @@ struct KVMEnvironmentView: View {
                 SectionLabel(title: L10n.t("依赖检查"), systemImage: "stethoscope")
             } footer: {
                 Text(canEnable
-                     ? L10n.t("依赖检查未通过，功能暂不可用。可一键安装缺失的依赖（耗时较长，请勿离开本页），或到面板网页端处理。")
+                     ? L10n.t("libvirt 服务已安装但未运行，可一键启用后重新检测；其余未启用的依赖项需到面板网页端处理。")
                      : L10n.t("依赖检查未通过，功能不可用；请在面板网页端完成依赖安装后重新检测。"))
             }
 
@@ -146,7 +149,7 @@ struct KVMEnvironmentView: View {
                         Task { await onEnable?() }
                     } label: {
                         HStack {
-                            if isEnabling { ProgressView() } else { Text(L10n.t("安装依赖")) }
+                            if isEnabling { ProgressView() } else { Text(L10n.t("启用 libvirt 服务")) }
                         }
                         .frame(maxWidth: .infinity)
                     }

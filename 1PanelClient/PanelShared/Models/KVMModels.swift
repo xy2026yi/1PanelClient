@@ -36,6 +36,13 @@ nonisolated struct KVMEnvironment: Decodable, Equatable {
     let storageMessage: String?
 
     var isReady: Bool { ready == true }
+
+    /// 「启用 libvirt 服务」入口是否可用（网页端 canEnableDependency 同口径：libvirt
+    /// 已安装但未运行）。POST /vms/environment/enable 只做服务启动、不含任何安装动作，
+    /// libvirt 未安装时服务端返回 ErrRecordNotFound——缺失依赖需到网页端 / 脚本库安装
+    var canEnableLibvirt: Bool {
+        (libvirtExist == true || libvirtActive == true) && libvirtActive != true
+    }
 }
 
 // MARK: - 虚拟机
