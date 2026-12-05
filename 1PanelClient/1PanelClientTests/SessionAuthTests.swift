@@ -197,7 +197,11 @@ struct SessionAuthTests {
             #expect(body?["ipWhiteList"] as? String == "10.0.0.0/8")
             #expect(body?["apiTrustedProxies"] as? String == "172.18.0.0/24")
             #expect(body?["apiKeyValidityTime"] as? Int == 60)
-            #expect(body?["expiresAt"] == nil, "永不过期：expiresAt 不携带")
+            // 永不过期必须显式写 null：缺省键服务端会默认成 90 天后过期
+            // （core/app/service/api_key.go validateAPIKeyFields：len(ExpiresAt)==0 → now+90d，
+            //   "null" → 不过期）
+            #expect(body?["expiresAt"] is NSNull, "永不过期：expiresAt 显式 null")
+            #expect(body?.keys.contains("expiresAt") == true)
             #expect(body?["allowAppBinding"] as? Bool == false)
             #expect(body?["requestID"] != nil)
             return (Self.response(request), Self.envelope(

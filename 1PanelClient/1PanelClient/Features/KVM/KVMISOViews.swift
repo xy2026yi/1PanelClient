@@ -2,7 +2,7 @@
 //  KVMISOViews.swift
 //  1PanelClient
 //
-//  虚拟机镜像 ISO（/xpack/vms/iso/*，logs/高级功能-KVM.md 抓包 2026-10-23）：
+//  虚拟机镜像 ISO（/vms/iso/*，logs/高级功能-KVM.md 抓包 2026-10-23）：
 //  卡片列表（每镜像一卡：类型 / 大小 / 路径 / 状态 + 编辑·删除按钮行）/ 添加（三种来源）/
 //  编辑 / 删除（半屏弹窗，可选删源文件）。
 //  - 服务器选择：POST iso {type, name, path, description}

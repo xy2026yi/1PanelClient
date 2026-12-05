@@ -22,7 +22,11 @@ final class APIClient {
     /// 纯配置构造（三个 URLSession + let 赋值），无主线程状态：
     /// 标 nonisolated 使 ServerCardMonitor 的并发任务组可在隔离域外直接构造，
     /// 否则默认 MainActor 隔离下该处是 Swift 6 错误
-    nonisolated init(server: ServerConfig) {
+    /// - Parameters:
+    ///   - protocolClasses: URLProtocol 注入（单测 mock 用，nil=正常网络栈；与
+    ///     SessionAuthClient 同款约定）。全局 URLProtocol.registerClass 对带自定义
+    ///     configuration 的 session 不生效，联调只能经此注入
+    nonisolated init(server: ServerConfig, protocolClasses: [AnyClass]? = nil) {
         self.server = server
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 15
@@ -32,12 +36,14 @@ final class APIClient {
         config.httpCookieAcceptPolicy = .always
         config.httpShouldSetCookies = true
         config.httpCookieStorage = nil
+        if let protocolClasses { config.protocolClasses = protocolClasses }
         self.session = URLSession(configuration: config)
 
         let streamConfig = URLSessionConfiguration.default
         streamConfig.timeoutIntervalForRequest = .infinity
         streamConfig.timeoutIntervalForResource = .infinity
         streamConfig.httpCookieAcceptPolicy = .always
+        if let protocolClasses { streamConfig.protocolClasses = protocolClasses }
         self.streamSession = URLSession(configuration: streamConfig)
 
         // 上传/下载专用：大文件传输不受 15s/30s 超时限制
@@ -47,6 +53,7 @@ final class APIClient {
         transferConfig.requestCachePolicy = .reloadIgnoringLocalCacheData
         transferConfig.urlCache = nil
         transferConfig.httpCookieAcceptPolicy = .always
+        if let protocolClasses { transferConfig.protocolClasses = protocolClasses }
         self.transferSession = URLSession(configuration: transferConfig)
     }
 
@@ -268,14 +275,22 @@ final class APIClient {
             request.setValue(v, forHTTPHeaderField: k)
         }
 
+        // 面板 v2.5.1 起 /apps/icon 对远程图标不再代理图片字节，而是 302 跳到图标外链
+        // （上游 api/v2/app.go：appicon.IsRemoteURL → c.Redirect）。系统默认跟随重定向
+        // 会把本请求的全部自定义头（1Panel-Token / 1Panel-Timestamp / CurrentNode）
+        // 原样带给跳转目标——面板凭据不得离开面板主机，故禁用自动跳转，3xx 时改走
+        // 无凭据的独立请求取图
         let (data, response): (Data, URLResponse)
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.data(for: request, delegate: NoRedirectDelegate.shared)
         } catch {
             throw APIError.networkError(error)
         }
         guard let http = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
+        }
+        if (300...399).contains(http.statusCode) {
+            return try await fetchRedirectedImage(from: http, panelURL: url)
         }
         // 图标可能返回 html（被安全入口拦截）或 json 错误体
         if let ct = http.value(forHTTPHeaderField: "Content-Type"), ct.contains("text/html") {
@@ -289,6 +304,130 @@ final class APIClient {
             throw APIError.businessError(500, L10n.t("图标接口返回 JSON"))
         }
         return data
+    }
+
+    /// 图标外链取图：逐跳校验目标地址（见 imageRedirectTarget），**不携带任何面板凭据**
+    ///（无签名头 / 入口码 / Cookie），最多跟随 3 跳；返回体沿用图标接口同款 html / json 防御
+    private func fetchRedirectedImage(from response: HTTPURLResponse, panelURL: URL) async throws -> Data {
+        var next = try Self.imageRedirectTarget(response, panelURL: panelURL)
+        // 外链累计不超过默认资源超时量级，避免慢图拖住列表
+        for hop in 0..<4 {
+            var request = URLRequest(url: next)
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            request.httpMethod = "GET"
+            let (data, raw): (Data, URLResponse)
+            do {
+                (data, raw) = try await session.data(for: request, delegate: NoRedirectDelegate.shared)
+            } catch {
+                throw APIError.networkError(error)
+            }
+            guard let http = raw as? HTTPURLResponse else {
+                throw APIError.invalidResponse
+            }
+            if (300...399).contains(http.statusCode) {
+                guard hop < 3 else {
+                    throw APIError.httpError(http.statusCode, L10n.t("图标请求失败"))
+                }
+                next = try Self.imageRedirectTarget(http, panelURL: panelURL)
+                continue
+            }
+            if let ct = http.value(forHTTPHeaderField: "Content-Type"), ct.contains("text/html") {
+                throw APIError.htmlBlocked
+            }
+            guard (200...299).contains(http.statusCode) else {
+                throw APIError.httpError(http.statusCode, L10n.t("图标请求失败"))
+            }
+            if let ct = http.value(forHTTPHeaderField: "Content-Type"), ct.contains("application/json") {
+                throw APIError.businessError(500, L10n.t("图标接口返回 JSON"))
+            }
+            return data
+        }
+        throw APIError.invalidResponse
+    }
+
+    /// 图标 3xx 的跳转目标校验（纯函数，internal 供单测）。跳转地址由面板按应用商店
+    /// 元数据给出，客户端不应无条件信任：
+    /// - 仅 http / https，必须带主机，不得含 userinfo；
+    /// - 与面板同源（scheme + host + port 一致）直接放行——反向代理 / 同机图标；
+    /// - 跨源时拒绝环回 / 私有 / 链路本地 / 组播保留地址与无点号的单标签主机名
+    ///   （localhost 等）：面板给的跳转不该把客户端变成对用户内网其它设备发盲请求的
+    ///   跳板；公网域名与公网地址放行（域名不做解析，按字面判定）。
+    /// 不合格一律按图标请求失败处理，调用方回退到字母 / 图标占位
+    static func imageRedirectTarget(_ response: HTTPURLResponse, panelURL: URL) throws -> URL {
+        guard let raw = response.value(forHTTPHeaderField: "Location"),
+              let target = URL(string: raw, relativeTo: panelURL)?.absoluteURL,
+              let scheme = target.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = target.host?.lowercased(), !host.isEmpty,
+              target.user == nil, target.password == nil else {
+            throw APIError.httpError(response.statusCode, L10n.t("图标请求失败"))
+        }
+        let panelScheme = panelURL.scheme?.lowercased() ?? ""
+        let panelHost = panelURL.host?.lowercased() ?? ""
+        let isSameOrigin = host == panelHost
+            && scheme == panelScheme
+            && (target.port ?? Self.defaultPort(scheme)) == (panelURL.port ?? Self.defaultPort(panelScheme))
+        if isSameOrigin { return target }
+        if Self.isNonPublicHost(host) {
+            throw APIError.httpError(response.statusCode, L10n.t("图标请求失败"))
+        }
+        return target
+    }
+
+    nonisolated private static func defaultPort(_ scheme: String) -> Int {
+        scheme == "https" ? 443 : 80
+    }
+
+    /// 是否环回 / 私有 / 链路本地 / 保留地址，或无法判定为公网的主机名。
+    /// IPv4 按点分十进制段判定；IPv6 字面量（URL.host 对其保留方括号）按前缀判定
+    nonisolated static func isNonPublicHost(_ host: String) -> Bool {
+        if host.hasPrefix("["), host.hasSuffix("]") {
+            return isNonPublicIPv6(String(host.dropFirst().dropLast()).lowercased())
+        }
+        // 未加方括号的 IPv6 字面量（URL 不应给出）按非公网处理
+        if host.contains(":") { return true }
+        // 含点号且无字母 = IPv4 字面量（含非法形态，交由段判定拒绝）
+        if host.contains("."), !host.contains(where: { $0.isLetter }) {
+            return isNonPublicIPv4(host)
+        }
+        // 域名：无点号的单标签名（localhost / 内网主机名）与本地后缀视为内网
+        if !host.contains(".") { return true }
+        return [".local", ".localhost", ".internal", ".home.arpa"].contains { host.hasSuffix($0) }
+    }
+
+    /// IPv6 字面量是否非公网：未指定 / 环回 / ULA fc00::/7 / 链路本地 fe80::/10 /
+    /// 组播 ff00::/8；IPv4 映射地址（::ffff:a.b.c.d）按内嵌 IPv4 判定
+    nonisolated private static func isNonPublicIPv6(_ addr: String) -> Bool {
+        if addr == "::" || addr == "::1" { return true }
+        if addr.hasPrefix("fc") || addr.hasPrefix("fd") { return true }
+        if addr.hasPrefix("fe8") || addr.hasPrefix("fe9")
+            || addr.hasPrefix("fea") || addr.hasPrefix("feb") { return true }
+        if addr.hasPrefix("ff") { return true }
+        if let colon = addr.lastIndex(of: ":"), addr.contains(".") {
+            return isNonPublicIPv4(String(addr[addr.index(after: colon)...]))
+        }
+        return false
+    }
+
+    /// 点分 IPv4 是否落在非公网段（解析失败按非公网处理）
+    nonisolated private static func isNonPublicIPv4(_ text: String) -> Bool {
+        let parts = text.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 4 else { return true }
+        var octets: [Int] = []
+        for part in parts {
+            guard part.count <= 3, part.allSatisfy({ $0.isASCII && $0.isNumber }),
+                  let value = Int(part), value <= 255 else { return true }
+            octets.append(value)
+        }
+        let a = octets[0], b = octets[1]
+        if a == 0 || a == 10 || a == 127 { return true }                    // 本网络 / 私有 / 环回
+        if a == 100 && (64...127).contains(b) { return true }               // CGNAT 100.64/10
+        if a == 169 && b == 254 { return true }                              // 链路本地
+        if a == 172 && (16...31).contains(b) { return true }                // 私有 172.16/12
+        if a == 192 && b == 168 { return true }                              // 私有 192.168/16
+        if a == 192 && b == 0 && octets[2] == 0 { return true }             // 192.0.0.0/24
+        if a == 198 && (b == 18 || b == 19) { return true }                  // 基准测试 198.18/15
+        if a >= 224 { return true }                                          // 组播 / 保留 / 广播
+        return false
     }
 
     // MARK: - 文件上传/下载
@@ -751,6 +890,20 @@ nonisolated struct AnyEncodable: Encodable {
     }
     func encode(to encoder: Encoder) throws {
         try encodeFunc(encoder)
+    }
+}
+
+/// 禁用自动重定向的任务级代理：对任何 3xx 回 nil，响应原样交付调用方，跳转由
+/// APIClient.fetchImage 自行处理（面板 v2.5.1 起图标接口 302 到外链，不能让系统把
+/// 带签名头的请求原样转发过去）。无可变状态，单例共享
+nonisolated final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    static let shared = NoRedirectDelegate()
+
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
     }
 }
 

@@ -69,8 +69,9 @@ struct CreateCronjobView: View {
     @State private var filesText = ""
     /// 文件夹选择器（服务端目录浏览器）
     @State private var showDirPicker = false
-    // 访问 URL（curl）：一行一个地址
-    @State private var curlURLsText = ""
+    // 访问 URL（curl）：逐地址一行，每个地址可带独立的 User-Agent（面板 v2.5.1
+    // urlItems 改为对象数组；旧面板的字符串数组解码时按无请求头兼容）
+    @State private var curlURLItems: [CronjobURLItem] = [CronjobURLItem()]
     // 系统快照：备份应用镜像 + 排除应用（两项独立控制；snapshotRule 与顶层双写）
     @State private var withImage = false
     @State private var ignoreAppIDs: [Int] = []
@@ -665,13 +666,19 @@ struct CreateCronjobView: View {
 
         case .curl:
             Section {
-                OutlinedMultiLineField(label: L10n.t("URL 地址"), lines: 4, fixedLines: 4,
-                                       zoomable: true,
-                                       text: $curlURLsText)
-            } header: {
-                Text(L10n.t("访问 URL"))
+                // 入口行（N 个地址）→ 子编辑页（形态 8）：每个地址可带独立的 User-Agent
+                NavigationLink {
+                    CronjobCurlURLsEditorView(urlItems: $curlURLItems)
+                } label: {
+                    HStack {
+                        Text(L10n.t("URL 地址"))
+                        Spacer()
+                        Text(L10n.f("%ld 个地址", curlValidCount))
+                            .foregroundStyle(.secondary)
+                    }
+                }
             } footer: {
-                Text(L10n.t("一行一个地址，任务执行时将依次访问"))
+                Text(L10n.t("任务执行时将依次访问每个地址，可分别为其指定 User-Agent 请求头"))
             }
             retainOnlySection
 
@@ -766,6 +773,11 @@ struct CreateCronjobView: View {
             .filter { !$0.isEmpty }
     }
 
+    /// 访问 URL 入口行摘要：已填写的地址数（空白行不计）
+    private var curlValidCount: Int {
+        curlURLItems.filter { !$0.trimmedURL.isEmpty }.count
+    }
+
     /// 内容页必填校验（Shell 脚本按来源模式 / 目录范围 / URL 地址；开启告警须至少选一种方式）
     private var contentValid: Bool {
         switch type {
@@ -783,7 +795,13 @@ struct CreateCronjobView: View {
                 ? !nonEmptyLines(dirSourceText).isEmpty
                 : !nonEmptyLines(filesText).isEmpty else { return false }
         case .curl:
-            guard !nonEmptyLines(curlURLsText).isEmpty else { return false }
+            // 每行地址必填（空白行不算有效地址，与网页端校验一致）；
+            // User-Agent 不得含换行 / 空字符（网页端 userAgentInvalid，防请求头拆分）
+            guard !curlURLItems.isEmpty,
+                  curlURLItems.allSatisfy({ !$0.trimmedURL.isEmpty }),
+                  curlURLItems.allSatisfy({
+                      $0.header.rangeOfCharacter(from: .newlines) == nil && !$0.header.contains("\0")
+                  }) else { return false }
         default:
             break
         }
@@ -1217,9 +1235,14 @@ struct CreateCronjobView: View {
             applyBackupAccounts(to: &req)
             req.secret = compressSecret
         case .curl:
-            let urls = nonEmptyLines(curlURLsText)
-            req.url = urls.joined(separator: ",")
-            req.urlItems = urls.isEmpty ? [""] : urls
+            // 提交双写（网页端同款）：url 逗号串 + urlItems 对象数组（逐地址请求头，
+            // 服务端以此为准并回写 url）；地址与请求头去首尾空白
+            let items = curlURLItems.map {
+                CronjobURLItem(url: $0.trimmedURL,
+                               header: $0.header.trimmingCharacters(in: .whitespacesAndNewlines))
+            }
+            req.url = items.map(\.url).joined(separator: ",")
+            req.urlItems = items
         case .cutWebsiteLog:
             req.website = websiteSelections.joined(separator: ",")
             req.websiteList = websiteSelections
@@ -1367,12 +1390,13 @@ struct CreateCronjobView: View {
         case .log:
             break
         case .curl:
-            // urlItems 数组优先，缺失时回退 url 逗号分隔
-            let items = (info.urlItems ?? []).filter { !$0.isEmpty }
-            if items.isEmpty, let raw = info.url, !raw.isEmpty {
-                curlURLsText = raw.split(separator: ",").map(String.init).joined(separator: "\n")
+            // urlItems 优先（逐地址带回请求头，编辑回填无损）；缺失时回退 url 逗号分隔
+            let items = (info.urlItems ?? []).filter { !$0.trimmedURL.isEmpty }
+            if items.isEmpty {
+                let urls = (info.url ?? "").split(separator: ",").map(String.init)
+                curlURLItems = urls.isEmpty ? [CronjobURLItem()] : urls.map { CronjobURLItem(url: $0) }
             } else {
-                curlURLsText = items.joined(separator: "\n")
+                curlURLItems = items
             }
         case .cutWebsiteLog:
             websiteSelections = splitMulti(info.website)

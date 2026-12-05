@@ -114,6 +114,54 @@ nonisolated struct CronjobFileItem: Codable, Hashable {
     var val: String
 }
 
+/// 访问 URL 任务的单个地址项：面板 v2.5.1 起 urlItems 为对象数组 [{url, header}]，
+/// 每个地址可带独立的 User-Agent 请求头（header 留空则不带）。
+/// 解码兼容旧形状的纯字符串元素（v2.4.x urlItems 为字符串数组，服务端亦接受
+/// 旧前端提交的字符串形态）；编码恒为对象
+nonisolated struct CronjobURLItem: Codable, Hashable, Identifiable {
+    var url: String
+    var header: String
+    /// 行身份（客户端列表渲染与焦点跟踪用，不参与编解码与相等比较）
+    var id = UUID()
+
+    init(url: String = "", header: String = "") {
+        self.url = url
+        self.header = header
+    }
+
+    private enum CodingKeys: String, CodingKey { case url, header }
+
+    init(from decoder: Decoder) throws {
+        if let c = try? decoder.container(keyedBy: CodingKeys.self) {
+            url = try c.decodeIfPresent(String.self, forKey: .url) ?? ""
+            header = try c.decodeIfPresent(String.self, forKey: .header) ?? ""
+            return
+        }
+        // 旧形状：纯字符串元素（仅有地址）
+        let single = try decoder.singleValueContainer()
+        url = try single.decode(String.self)
+        header = ""
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(url, forKey: .url)
+        try c.encode(header, forKey: .header)
+    }
+
+    static func == (lhs: CronjobURLItem, rhs: CronjobURLItem) -> Bool {
+        lhs.url == rhs.url && lhs.header == rhs.header
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(url)
+        hasher.combine(header)
+    }
+
+    /// 去首尾空白后的地址（空行不计入提交）
+    var trimmedURL: String { url.trimmingCharacters(in: .whitespacesAndNewlines) }
+}
+
 // MARK: - 计划任务列表
 
 /// 计划任务搜索请求（agent/app/dto PageCronjob）
@@ -351,7 +399,7 @@ nonisolated struct CronjobInfo: Decodable {
     /// 备份参数（逗号分隔字符串）
     let args: String?
 
-    let urlItems: [String]?
+    let urlItems: [CronjobURLItem]?
     let files: [CronjobFileItem]?
     let scopes: [String]?
 
@@ -477,7 +525,9 @@ nonisolated struct CronjobInfo: Decodable {
         status = try c.decodeIfPresent(String.self, forKey: .status)
         secret = try c.decodeIfPresent(String.self, forKey: .secret)
         args = try c.decodeIfPresent(String.self, forKey: .args)
-        urlItems = try c.decodeIfPresent([String].self, forKey: .urlItems)
+        // 元素形状随面板版本变过（v2.4.x 字符串数组 → v2.5.1 对象数组），
+        // 未知形状不得让整条详情解码失败（编辑页预填依赖它）
+        urlItems = try? c.decodeIfPresent([CronjobURLItem].self, forKey: .urlItems)
         files = try c.decodeIfPresent([CronjobFileItem].self, forKey: .files)
         scopes = try c.decodeIfPresent([String].self, forKey: .scopes)
         snapshotRule = try c.decodeIfPresent(CronjobSnapshotRuleInfo.self, forKey: .snapshotRule)
@@ -670,7 +720,7 @@ nonisolated struct CronjobCreateRequest: Encodable {
     var dbType: String = "mysql"
     var dbName: String = ""
     var url: String = ""
-    var urlItems: [String] = [""]
+    var urlItems: [CronjobURLItem] = []
     var isDir: Bool = true
     var files: [CronjobFileItem] = []
     var sourceDir: String = ""
@@ -835,6 +885,9 @@ nonisolated struct CronjobTransferItem: Codable, Identifiable, Hashable {
     var snapshotRule: SnapshotRule?
     var secret: String
     var args: String
+    /// 访问 URL 任务的逐地址项（面板 v2.5.1 起导出携带，含每个地址的 User-Agent）。
+    /// 可选——旧版面板导出文件无此键，解码为 nil、编码时省略（服务端回落 url 逗号串）
+    var urlItems: [CronjobURLItem]?
     var sourceAccounts: CronjobPassthroughInts?
     var downloadAccount: String
     var alertCount: Int

@@ -2,7 +2,9 @@
 //  KVMModels.swift
 //  1PanelClient
 //
-//  虚拟机管理（KVM，/api/v2/xpack/vms/*，专业版，受高级功能门禁）：
+//  虚拟机管理（KVM，/api/v2/vms/*；抓包 2026-10-23 时为专业版 /xpack/vms 前缀，面板 v2.5.0
+//  起下放社区版并改挂 /vms——路由与 DTO 逐项对照上游 v2.5.1 源码同构，仅路径前缀变化，
+//  不再受高级功能门禁）：
 //  环境检测 / 虚拟机（列表·创建·编辑·重命名·转模版·删除·电源操作·同步·监控·
 //  快照·健康检查·控制台信息·详情 checkDisks·磁盘扩容）/ 镜像 ISO（服务器选择·
 //  本地上传·远程下载·编辑·删除）/ 模版 / 网络 / 存储池。
@@ -17,7 +19,7 @@ import Foundation
 
 // MARK: - 环境检测
 
-/// GET /xpack/vms/environment：依赖检测（arch / 辅助程序 / KVM 设备 / libvirt / 存储目录），
+/// GET /vms/environment：依赖检测（arch / 辅助程序 / KVM 设备 / libvirt / 存储目录），
 /// ready 为总判定；未就绪时客户端只显示 libvirt（含 /dev/kvm）/ storage 两行启用状态提示
 nonisolated struct KVMEnvironment: Decodable, Equatable {
     let arch: String?
@@ -38,7 +40,7 @@ nonisolated struct KVMEnvironment: Decodable, Equatable {
 
 // MARK: - 虚拟机
 
-/// POST /xpack/vms/search 返回项
+/// POST /vms/search 返回项
 nonisolated struct KVMVirtualMachine: Decodable, Identifiable, Hashable, Sendable {
     let id: Int
     let name: String?
@@ -122,18 +124,39 @@ nonisolated struct KVMInterface: Decodable, Hashable, Sendable {
     let ip: String?
 }
 
-/// 图形控制台信息（列表 graphics 字段与 POST /xpack/vms/console 响应同构）
+/// 图形控制台信息（列表 graphics 字段与 POST /vms/console 响应同构）
 nonisolated struct KVMGraphics: Decodable, Hashable, Sendable {
     let type: String?
     let port: String?
     let listen: String?
 }
 
-/// POST /xpack/vms/search {page, pageSize, info}
+/// POST /vms/search {page, pageSize, info}
 nonisolated struct KVMSearchRequest: Encodable {
     var page: Int = 1
     var pageSize: Int = 20
     var info: String = ""
+}
+
+/// POST /vms/search 响应：分页 + 目标节点的虚拟机数量上限（面板 v2.5.x 随 search 下发：
+/// 社区版 1 / 专业版 5 / 企业版 0=不限；全部虚拟机记录计入，不分状态，达到上限后创建失败）。
+/// 0 或未下发 → nil，按不限处理
+nonisolated struct KVMSearchResponse: Decodable {
+    let total: Int?
+    let items: [KVMVirtualMachine]?
+    let limit: Int?
+
+    /// 数量上限（>0 生效；0 或未下发 = 不限）
+    var countLimit: Int? {
+        guard let limit, limit > 0 else { return nil }
+        return limit
+    }
+}
+
+extension KVMSearchResponse: EmptyInitializable {
+    static func emptyInstance() -> Self {
+        KVMSearchResponse(total: 0, items: [], limit: nil)
+    }
 }
 
 /// 任务式响应 {taskID}（创建 / 编辑 / 重命名 / 转模版 / 删除 / 快照 / 模版删除）
@@ -190,7 +213,7 @@ nonisolated enum KVMBootOrder: String, CaseIterable, Identifiable {
     }
 }
 
-/// POST /xpack/vms 创建；templateID 仅「从模版启动」时携带（nil 不编码），
+/// POST /vms 创建；templateID 仅「从模版启动」时携带（nil 不编码），
 /// 普通创建 bootOrder="hd,cdrom"、模版创建 "hd"（抓包）
 nonisolated struct KVMCreateRequest: Encodable {
     var name: String
@@ -212,7 +235,7 @@ nonisolated struct KVMCreateRequest: Encodable {
     var taskID: String
 }
 
-/// POST /xpack/vms/update（仅 shut off 可用；名称不可改）
+/// POST /vms/update（仅 shut off 可用；名称不可改）
 nonisolated struct KVMUpdateRequest: Encodable {
     let taskID: String
     let name: String
@@ -225,14 +248,14 @@ nonisolated struct KVMUpdateRequest: Encodable {
     let description: String
 }
 
-/// POST /xpack/vms/rename {taskID, name, newName}
+/// POST /vms/rename {taskID, name, newName}
 nonisolated struct KVMRenameRequest: Encodable {
     let taskID: String
     let name: String
     let newName: String
 }
 
-/// POST /xpack/vms/templates（虚拟机转模版）{taskID, name, templateName, storagePool, description}
+/// POST /vms/templates（虚拟机转模版）{taskID, name, templateName, storagePool, description}
 nonisolated struct KVMToTemplateRequest: Encodable {
     let taskID: String
     let name: String
@@ -241,14 +264,14 @@ nonisolated struct KVMToTemplateRequest: Encodable {
     let description: String
 }
 
-/// POST /xpack/vms/del {taskID, id, force}
+/// POST /vms/del {taskID, id, force}
 nonisolated struct KVMDeleteRequest: Encodable {
     let taskID: String
     let id: Int
     let force: Bool
 }
 
-/// 电源操作（POST /xpack/vms/operate {name, operate}）
+/// 电源操作（POST /vms/operate {name, operate}）
 nonisolated enum KVMOperate: String, CaseIterable, Identifiable {
     case start
     case shutdown
@@ -296,7 +319,7 @@ nonisolated struct KVMOperateRequest: Encodable {
 
 // MARK: - 监控
 
-/// POST /xpack/vms/stats {name}：累计型计数（cpuTime 纳秒、磁盘/网络字节），
+/// POST /vms/stats {name}：累计型计数（cpuTime 纳秒、磁盘/网络字节），
 /// 速率需两次采样相减；timestamp 为毫秒
 nonisolated struct KVMStats: Decodable, Equatable {
     let name: String?
@@ -361,7 +384,7 @@ nonisolated struct KVMNetworkStats: Decodable, Equatable {
 
 // MARK: - 快照
 
-/// POST /xpack/vms/snapshots/list {name} 返回项；createdAt 为 Unix 秒
+/// POST /vms/snapshots/list {name} 返回项；createdAt 为 Unix 秒
 nonisolated struct KVMSnapshot: Decodable, Identifiable, Hashable {
     let name: String?
     let description: String?
@@ -378,7 +401,7 @@ nonisolated struct KVMSnapshot: Decodable, Identifiable, Hashable {
     var createdDate: Date? { createdAt.map { Date(timeIntervalSince1970: TimeInterval($0)) } }
 }
 
-/// POST /xpack/vms/snapshots {taskID, name, snapshotName, description}
+/// POST /vms/snapshots {taskID, name, snapshotName, description}
 nonisolated struct KVMSnapshotCreateRequest: Encodable {
     let taskID: String
     let name: String
@@ -386,7 +409,7 @@ nonisolated struct KVMSnapshotCreateRequest: Encodable {
     let description: String
 }
 
-/// POST /xpack/vms/snapshots/recover {taskID, name, snapshotName}（仅 shut off）
+/// POST /vms/snapshots/recover {taskID, name, snapshotName}（仅 shut off）
 nonisolated struct KVMSnapshotRecoverRequest: Encodable {
     let taskID: String
     let name: String
@@ -395,14 +418,14 @@ nonisolated struct KVMSnapshotRecoverRequest: Encodable {
 
 // MARK: - 详情 / 磁盘扩容
 
-/// POST /xpack/vms/info {name, checkDisks}；checkDisks=true 时服务端逐盘校验
+/// POST /vms/info {name, checkDisks}；checkDisks=true 时服务端逐盘校验
 /// 可扩容性并回填 disks[].resizeBlocked（非空即不可扩容，如 "backing"）
 nonisolated struct KVMInfoRequest: Encodable {
     let name: String
     let checkDisks: Bool
 }
 
-/// POST /xpack/vms/disks/resize {name, target, sizeGiB, taskID}；
+/// POST /vms/disks/resize {name, target, sizeGiB, taskID}；
 /// sizeGiB 为扩容后的总容量；仅 resizeBlocked 为空的磁盘可提交
 nonisolated struct KVMDiskResizeRequest: Encodable {
     let name: String
@@ -423,7 +446,7 @@ nonisolated enum KVMSnapshotNaming {
 
 // MARK: - 健康检查
 
-/// POST /xpack/vms/health/check {name} → {pass, warn, fail, items}
+/// POST /vms/health/check {name} → {pass, warn, fail, items}
 nonisolated struct KVMHealthReport: Decodable {
     let pass: Int?
     let warn: Int?
@@ -474,7 +497,7 @@ nonisolated struct KVMHealthItem: Decodable, Hashable {
 
 // MARK: - 镜像 ISO
 
-/// POST /xpack/vms/iso/list 返回项；status ready / uploading / downloading / error
+/// POST /vms/iso/list 返回项；status ready / uploading / downloading / error
 nonisolated struct KVMISOImage: Decodable, Identifiable, Hashable {
     let id: Int
     let type: String?
@@ -546,7 +569,7 @@ nonisolated enum KVMISOSource: String, CaseIterable, Identifiable {
     static let defaultImportDirectory = "/var/lib/libvirt/images/vm-iso"
 }
 
-/// POST /xpack/vms/iso（服务器选择）{type, name, path, description}
+/// POST /vms/iso（服务器选择）{type, name, path, description}
 nonisolated struct KVMISOCreateRequest: Encodable {
     let type: String
     let name: String
@@ -554,7 +577,7 @@ nonisolated struct KVMISOCreateRequest: Encodable {
     let description: String
 }
 
-/// POST /xpack/vms/iso/import/start：上传 status=uploading + tempFileID=uploadID + tempFileType=upload；
+/// POST /vms/iso/import/start：上传 status=uploading + tempFileID=uploadID + tempFileType=upload；
 /// 下载 status=downloading + tempFileID=""（无 tempFileType 键）→ {id}
 nonisolated struct KVMISOImportStartRequest: Encodable {
     let type: String
@@ -566,7 +589,7 @@ nonisolated struct KVMISOImportStartRequest: Encodable {
     let description: String
 }
 
-/// POST /xpack/vms/iso/import/update {id, status[, tempFileID, tempFileType]}
+/// POST /vms/iso/import/update {id, status[, tempFileID, tempFileType]}
 nonisolated struct KVMISOImportUpdateRequest: Encodable {
     let id: Int
     let status: String
@@ -578,7 +601,7 @@ nonisolated struct KVMIDResponse: Decodable {
     let id: Int?
 }
 
-/// POST /xpack/vms/iso/update {id, type, name, path, description}
+/// POST /vms/iso/update {id, type, name, path, description}
 nonisolated struct KVMISOUpdateRequest: Encodable {
     let id: Int
     let type: String
@@ -587,7 +610,7 @@ nonisolated struct KVMISOUpdateRequest: Encodable {
     let description: String
 }
 
-/// POST /xpack/vms/iso/del {id, deleteFile}
+/// POST /vms/iso/del {id, deleteFile}
 nonisolated struct KVMISODeleteRequest: Encodable {
     let id: Int
     let deleteFile: Bool
@@ -595,7 +618,7 @@ nonisolated struct KVMISODeleteRequest: Encodable {
 
 // MARK: - 模版
 
-/// POST /xpack/vms/templates/list 返回项
+/// POST /vms/templates/list 返回项
 nonisolated struct KVMTemplate: Decodable, Identifiable, Hashable {
     let id: Int
     let name: String?
@@ -619,7 +642,7 @@ nonisolated struct KVMTemplate: Decodable, Identifiable, Hashable {
     }
 }
 
-/// POST /xpack/vms/templates/del {taskID, id, deleteDisk}
+/// POST /vms/templates/del {taskID, id, deleteDisk}
 nonisolated struct KVMTemplateDeleteRequest: Encodable {
     let taskID: String
     let id: Int
@@ -628,7 +651,7 @@ nonisolated struct KVMTemplateDeleteRequest: Encodable {
 
 // MARK: - 网桥 / 宿主机网卡（创建表单下拉源）
 
-/// GET /xpack/vms/networks/bridges 项：recommended=true 才可被选为桥接名称
+/// GET /vms/networks/bridges 项：recommended=true 才可被选为桥接名称
 ///（服务端只推荐由 1Panel 管理的网桥，docker0 / virbr0 等外来网桥不可选）
 nonisolated struct KVMBridge: Decodable, Identifiable, Hashable {
     let name: String?
@@ -646,7 +669,7 @@ nonisolated struct KVMBridge: Decodable, Identifiable, Hashable {
     }
 }
 
-/// GET /xpack/vms/networks/interfaces 项（Macvtap 宿主机网卡）
+/// GET /vms/networks/interfaces 项（Macvtap 宿主机网卡）
 nonisolated struct KVMHostInterface: Decodable, Identifiable, Hashable {
     let name: String?
     let addresses: [String]?
@@ -661,7 +684,7 @@ nonisolated struct KVMResourceRef: Decodable, Hashable, Sendable {
     let name: String?
 }
 
-/// POST /xpack/vms/networks/list 返回项；status Running / inactive
+/// POST /vms/networks/list 返回项；status Running / inactive
 nonisolated struct KVMNetwork: Decodable, Identifiable, Hashable {
     let id: Int
     let name: String?
@@ -743,7 +766,7 @@ nonisolated enum KVMNetworkType: String, CaseIterable, Identifiable {
     }
 }
 
-/// POST /xpack/vms/networks 创建（id 固定 0）
+/// POST /vms/networks 创建（id 固定 0）
 nonisolated struct KVMNetworkCreateRequest: Encodable {
     var id: Int = 0
     let name: String
@@ -773,7 +796,7 @@ nonisolated struct KVMResourceDeleteRequest: Encodable {
 
 // MARK: - 存储池
 
-/// POST /xpack/vms/storages/list 返回项；容量字节
+/// POST /vms/storages/list 返回项；容量字节
 nonisolated struct KVMStoragePool: Decodable, Identifiable, Hashable, Sendable {
     let id: Int
     let name: String?
@@ -803,7 +826,7 @@ nonisolated struct KVMStoragePool: Decodable, Identifiable, Hashable, Sendable {
     }
 }
 
-/// POST /xpack/vms/storages 创建（id 固定 0，type 固定 dir）
+/// POST /vms/storages 创建（id 固定 0，type 固定 dir）
 nonisolated struct KVMStorageCreateRequest: Encodable {
     var id: Int = 0
     let name: String
@@ -841,7 +864,7 @@ nonisolated struct KVMOrphanItem: Codable, Identifiable, Hashable {
     }
 }
 
-/// POST /xpack/vms/orphans/clean 请求体
+/// POST /vms/orphans/clean 请求体
 nonisolated struct KVMOrphansCleanRequest: Encodable {
     let items: [KVMOrphanItem]
 }

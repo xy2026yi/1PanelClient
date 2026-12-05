@@ -2,7 +2,10 @@
 //  AIAgentFeishuChannelView.swift
 //  1PanelClient
 //
-//  飞书频道（OpenClaw 多 Bot）（自 AIAgentChannelViews.swift 拆出，内容未改动）
+//  飞书频道（OpenClaw 多 Bot）（自 AIAgentChannelViews.swift 拆出）
+//  面板 v2.5.1：OpenClaw ≥ 2026.10.7 为「内置托管」（插件随镜像分发，会话项改为
+//  群会话范围 / 流式 / @，保存必带 groupSessionScope）；仍是旧版 openclaw-lark
+//  插件配置（legacy）时表单只读，需先「切换到内置插件」（任务式）
 //
 
 import SwiftUI
@@ -36,12 +39,23 @@ struct AIAgentFeishuChannelView: View {
     @State private var pluginStatus: AIAgentPluginStatus?
     /// 频道 GET 的 installed：check 未知时的兜底信号
     @State private var channelInstalled: Bool?
-    /// 插件任务进度（List 外 navigationDestination 推入）
+    /// 插件任务进度（List 外 navigationDestination 推入）；v2.5.1 起也用于旧插件切换到内置的任务
     @State private var pluginTask: ChannelPluginTask?
-    /// 有效安装态：check 结果优先，GET 兜底；false 时频道页只显示插件安装区
-    private var pluginInstalledEffective: Bool? {
-        pluginStatus?.installed ?? channelInstalled
+    /// 旧插件切换确认弹窗 / 请求受理中
+    @State private var showSwitchConfirm = false
+    @State private var isSwitching = false
+
+    /// 频道可用态：内置托管看 GET 的 installed（= 镜像是否自带内置飞书）；
+    /// 旧插件模式取插件 check 结果，失败时以 GET 的 installed 兜底（与列表徽标同源）。
+    /// false 时频道页只显示安装 / 提示区
+    private var channelReady: Bool? {
+        isBuiltinManaged ? channelInstalled : (pluginStatus?.installed ?? channelInstalled)
     }
+    /// 面板 v2.5.1：OpenClaw ≥ 2026.10.7 的飞书插件随镜像分发（内置托管），
+    /// 会话项变为「群会话范围 / 流式 / @」，保存必带 groupSessionScope
+    private var isBuiltinManaged: Bool { c.builtinManaged == true }
+    /// 仍是旧版 openclaw-lark 插件配置：保存被服务端拒绝，需先切换到内置
+    private var isLegacyFeishu: Bool { isBuiltinManaged && c.legacy == true }
     @State private var editingBot: AIChannelFeishuBotItem?
     @State private var showAddBot = false
     /// 长按半屏菜单挂起的 Bot（编辑/批准配对/删除）
@@ -68,6 +82,14 @@ struct AIAgentFeishuChannelView: View {
         ("open", L10n.t("按群组配置")),
     ]
 
+    /// 群会话范围（v2.5.1 内置托管：取代线程会话开关）
+    private let sessionScopes: [(value: String, label: String)] = [
+        ("group", L10n.t("整群共享")),
+        ("group_sender", L10n.t("群内按人隔离")),
+        ("group_topic", L10n.t("按群话题隔离")),
+        ("group_topic_sender", L10n.t("按群话题和发送者隔离")),
+    ]
+
     init(server: ServerConfig, agentId: Int, agentType: String? = nil) {
         self.server = server
         self.agentId = agentId
@@ -86,16 +108,21 @@ struct AIAgentFeishuChannelView: View {
                     }
                 }
             } else if isOpenClaw {
-                ChannelPluginSection(
-                    client: client, agentId: agentId, type: "feishu",
-                    status: pluginStatus,
-                    fallbackInstalled: channelInstalled,
-                    onError: { errorMessage = $0; showError = true },
-                    onTask: { pluginTask = $0 })
+                if isBuiltinManaged {
+                    // 内置托管：插件随镜像分发，不再有安装 / 升级区
+                    builtinNoticeSection
+                } else {
+                    ChannelPluginSection(
+                        client: client, agentId: agentId, type: "feishu",
+                        status: pluginStatus,
+                        fallbackInstalled: channelInstalled,
+                        onError: { errorMessage = $0; showError = true },
+                        onTask: { pluginTask = $0 })
+                }
 
-                // 插件未安装时只显示安装区（对齐网页端），配置区隐藏；
+                // 插件未安装 / 镜像不含内置飞书时只显示安装（提示）区（对齐网页端），配置区隐藏；
                 // nil=两路信号都未知（check 与 GET 均失败）不吞配置，按原样兜底显示
-                if pluginInstalledEffective != false {
+                if channelReady != false {
                     Section {
                         // OpenClaw 顶层插件状态开关：切换即提交；服务端把默认 Bot 的
                         // enabled 与顶层 enabled 联动落库，行内默认 Bot 开关镜像顶层开关
@@ -105,34 +132,63 @@ struct AIAgentFeishuChannelView: View {
                                 c.enabled = on
                                 Task { await toggleTopEnabled(on) }
                             }))
-                            .disabled(isSaving)
-                        Toggle(L10n.t("线程会话"), isOn: Binding(
-                            get: { c.threadSession ?? true }, set: { c.threadSession = $0 }))
-                        Toggle(L10n.t("流式传输"), isOn: Binding(
-                            get: { c.streaming ?? false }, set: { c.streaming = $0 }))
-                        // 回复模式：网页端为带标签展示（值 auto），非自由输入
-                        LabeledContent(L10n.t("回复模式"), value: c.replyMode ?? "auto")
-                        OutlinedPicker(label: L10n.t("群聊需@机器人"),
-                                       options: mentionModes.map(\.value),
-                                       selection: Binding(
-                                           get: {
-                                               let v = c.requireMention ?? ""
-                                               return mentionModes.contains(where: { $0.value == v }) ? v : "true"
-                                           },
-                                           set: { c.requireMention = $0 }),
-                                       optionLabels: Dictionary(uniqueKeysWithValues:
+                            .disabled(isSaving || isLegacyFeishu)
+                        // 旧插件待切换：会话项仅在已配置过凭据时展示（切换时沿用）
+                        if !isLegacyFeishu || c.legacyConfigured == true {
+                            if isBuiltinManaged {
+                                OutlinedPicker(label: L10n.t("群会话范围"),
+                                               options: sessionScopes.map(\.value),
+                                               selection: Binding(
+                                                   get: {
+                                                       let v = c.groupSessionScope ?? "group"
+                                                       return sessionScopes.contains(where: { $0.value == v }) ? v : "group"
+                                                   },
+                                                   set: { c.groupSessionScope = $0 }),
+                                               optionLabels: Dictionary(uniqueKeysWithValues:
+                                                   sessionScopes.map { ($0.value, $0.label) }))
+                            } else {
+                                Toggle(L10n.t("线程会话"), isOn: Binding(
+                                    get: { c.threadSession ?? true }, set: { c.threadSession = $0 }))
+                            }
+                            Toggle(L10n.t("流式传输"), isOn: Binding(
+                                get: { c.streaming ?? false }, set: { c.streaming = $0 }))
+                            // 回复模式：网页端为带标签展示（值 auto），非自由输入；内置托管无此项
+                            if !isBuiltinManaged {
+                                LabeledContent(L10n.t("回复模式"), value: c.replyMode ?? "auto")
+                            }
+                            // 旧插件切换前必须明确是否需要 @（不接受「按群组配置」）
+                            OutlinedPicker(label: L10n.t("群聊需@机器人"),
+                                           options: (isBuiltinManaged && isLegacyFeishu
+                                                     ? mentionModes.filter { $0.value != "open" }
+                                                     : mentionModes).map(\.value),
+                                           selection: Binding(
+                                               get: {
+                                                   let v = c.requireMention ?? ""
+                                                   return mentionModes.contains(where: { $0.value == v }) ? v : "true"
+                                               },
+                                               set: { c.requireMention = $0 }),
+                                           optionLabels: Dictionary(uniqueKeysWithValues:
                                            mentionModes.map { ($0.value, $0.label) }))
+                        }
                         ChannelPolicyPicker(title: L10n.t("群组策略"), options: AIChannelPolicy.groupPoliciesFull,
                                              value: Binding(get: { c.groupPolicy ?? "open" }, set: { c.groupPolicy = $0 }))
+                            .disabled(isLegacyFeishu)
                         if c.groupPolicy == "allowlist" {
                             WhitelistEditor(title: L10n.t("群组白名单"), list: Binding(
                                 get: { c.groupAllowFrom ?? [] }, set: { c.groupAllowFrom = $0 }))
+                                .disabled(isLegacyFeishu)
                         }
                     } header: {
                         SectionLabel(title: L10n.t("会话设置"), systemImage: "bubble.left.and.bubble.right")
                     }
 
-                    openclawBotList
+                    if !isLegacyFeishu || c.legacyConfigured == true {
+                        openclawBotList
+                    }
+
+                    if isLegacyFeishu {
+                        legacySwitchSection
+                    }
                 }
             } else {
                 Section {
@@ -178,8 +234,9 @@ struct AIAgentFeishuChannelView: View {
         .formWidthLimit()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                // 插件未安装时无配置可保存，随配置区一并隐藏
-                if !(isOpenClaw && pluginInstalledEffective == false) {
+                // 插件未安装 / 镜像不含内置飞书时无配置可保存，随配置区一并隐藏；
+                // 旧插件待切换时保存被服务端拒绝，改由页内「切换到内置插件」推进
+                if !(isOpenClaw && (channelReady == false || isLegacyFeishu)) {
                     Button {
                         Task { await save() }
                     } label: {
@@ -220,6 +277,15 @@ struct AIAgentFeishuChannelView: View {
             Button(L10n.t("好的"), role: .cancel) {}
         } message: {
             Text(errorMessage ?? "")
+        }
+        // 旧插件切换到内置：会备份配置并重启实例，确认后执行（任务进度复用 pluginTask）
+        .alert(L10n.t("切换到内置插件"), isPresented: $showSwitchConfirm) {
+            Button(L10n.t("取消"), role: .cancel) {}
+            Button(L10n.t("确认"), role: .destructive) {
+                Task { await switchToBuiltin() }
+            }
+        } message: {
+            Text(legacySwitchConfirmText)
         }
         .sheet(item: $editingBot) { bot in
             AIFeishuBotFormSheet(
@@ -283,11 +349,13 @@ struct AIAgentFeishuChannelView: View {
                     // Bot 状态开关：默认 Bot 镜像顶层开关，其余行内即时提交
                     Toggle(L10n.t(""), isOn: botEnabledBinding(bot))
                         .labelsHidden()
-                        .disabled(isSaving)
+                        .disabled(isSaving || isLegacyFeishu)
                         .accessibilityLabel(L10n.t("启用"))
                 }
                 .padding(.vertical, 3)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // 旧插件待切换时整行只读（切换到内置后再编辑）
+                .allowsHitTesting(!isLegacyFeishu)
                 // 单击编辑、长按半屏菜单（批准配对/删除将立即保存）
                 .rowTapAndLongPress(
                     onTap: { editingBot = bot },
@@ -301,11 +369,134 @@ struct AIAgentFeishuChannelView: View {
             } label: {
                 Label(L10n.t("新增 Bot"), systemImage: "plus.circle")
             }
+            .disabled(isLegacyFeishu)
         } header: {
             SectionLabel(title: L10n.f("Bot 列表 · 共 %d 个", bots.count), systemImage: "person.2")
         } footer: {
             Text(L10n.t("点击 Bot 编辑凭证与策略；状态开关、批准配对与删除将立即保存。默认 Bot 随顶部启用开关联动"))
         }
+    }
+
+    // MARK: 内置托管（面板 v2.5.1）
+
+    /// 内置飞书提示区（对齐网页端 el-alert）：镜像不含内置飞书 / 旧插件待切换 / 常规说明
+    private var builtinNoticeSection: some View {
+        let needsAttention = c.builtinAvailable != true || isLegacyFeishu
+        return Section {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(L10n.t("内置飞书插件"),
+                      systemImage: needsAttention ? "exclamationmark.triangle.fill" : "checkmark.seal.fill")
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(needsAttention ? .orange : .blue)
+                Text(builtinNoticeText)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 2)
+        }
+    }
+
+    private var builtinNoticeText: String {
+        if c.builtinAvailable != true {
+            return L10n.t("请使用包含内置飞书插件的镜像。")
+        }
+        if isLegacyFeishu {
+            return c.legacyConfigured == true
+                ? L10n.t("旧插件已停止维护。切换前请确认下方的会话隔离、流式回复和 @ 设置。")
+                : L10n.t("将备份配置、禁用未配置的旧飞书插件并重启当前实例，短暂中断所有渠道。插件文件将保留。是否继续？")
+        }
+        return L10n.t("插件随 OpenClaw 镜像一起更新。")
+    }
+
+    /// 旧插件待切换：保存不可用，改为「切换到内置插件」（任务式，先确认）
+    private var legacySwitchSection: some View {
+        Section {
+            Button {
+                confirmLegacySwitch()
+            } label: {
+                HStack {
+                    Spacer()
+                    if isSwitching {
+                        ProgressView()
+                    } else {
+                        Text(legacySwitchTitle)
+                            .bold()
+                    }
+                    Spacer()
+                }
+            }
+            .disabled(isSwitching)
+        } footer: {
+            if c.legacyConfigured == true {
+                Text(L10n.t("切换失败时将尝试恢复网关，但飞书保持停用，不会重新启用旧插件。原配置备份会保留。"))
+            }
+        }
+    }
+
+    private var legacySwitchTitle: String {
+        c.legacyConfigured == true ? L10n.t("切换到内置插件") : L10n.t("禁用旧插件并恢复启动")
+    }
+
+    private var legacySwitchConfirmText: String {
+        c.legacyConfigured == true
+            ? L10n.t("将切换到内置飞书并重启实例，短暂中断所有渠道。旧插件独有工具不再可用；流式回复和话题行为按所选设置执行，部分聊天可能产生新会话。凭据、绑定和配对存储会保留。是否继续？")
+                + " "
+                + L10n.t("切换失败时将尝试恢复网关，但飞书保持停用，不会重新启用旧插件。原配置备份会保留。")
+            : L10n.t("将备份配置、禁用未配置的旧飞书插件并重启当前实例，短暂中断所有渠道。插件文件将保留。是否继续？")
+    }
+
+    /// 切换前校验（网页端 validateField + feishuMentionChoice）：
+    /// 已配置旧插件时必须明确是否需要 @（不接受「按群组配置」）
+    private func confirmLegacySwitch() {
+        if c.legacyConfigured == true,
+           (c.groupSessionScope ?? "").isEmpty || (c.requireMention ?? "") == "open" {
+            errorMessage = L10n.t("切换前请明确选择是否需要 @。")
+            showError = true
+            return
+        }
+        showSwitchConfirm = true
+    }
+
+    /// 旧插件切换到内置：请求受理后进入任务进度页，任务结束（含后台运行）由
+    /// pluginTask 的回调重载配置；requireMention 仅在明确选了「无需@」时传 false
+    private func switchToBuiltin() async {
+        guard !isSwitching else { return }
+        isSwitching = true
+        defer { isSwitching = false }
+        let taskID = UUID().uuidString.lowercased()
+        do {
+            let _: EmptyResponse = try await client.send(
+                path: APIEndpoint.aiAgentFeishuSwitch.path,
+                body: AIAgentFeishuSwitchRequest(
+                    agentId: agentId,
+                    taskID: taskID,
+                    streaming: c.streaming ?? false,
+                    groupSessionScope: c.groupSessionScope.flatMap { $0.isEmpty ? nil : $0 } ?? "group",
+                    requireMention: c.legacyConfigured == true && c.requireMention == "false" ? "false" : "true"),
+                as: EmptyResponse.self)
+            pluginTask = ChannelPluginTask(taskID: taskID, title: legacySwitchTitle, isUninstall: false)
+        } catch {
+            guard !APIError.isCancellation(error) else { return }
+            errorMessage = error.localizedDescription
+            showError = true
+        }
+    }
+
+    /// update 请求体：去掉 get 回传的只读字段
+    /// （installed / domain / connectionMode / 顶层 dmPolicy 与 v2.5.1 的托管标记均不提交；
+    /// 内置托管的 groupSessionScope 随 base 原样带回）
+    private func updateBody(_ base: AIChannelFeishu) -> AIChannelFeishu {
+        var out = base
+        out.agentId = agentId
+        out.installed = nil
+        out.domain = nil
+        out.connectionMode = nil
+        out.dmPolicy = nil
+        out.builtinManaged = nil
+        out.builtinAvailable = nil
+        out.legacy = nil
+        out.legacyConfigured = nil
+        return out
     }
 
     /// 长按菜单条目（动作统一：编辑/批准配对/删除，后两者随菜单立即保存；
@@ -389,12 +580,7 @@ struct AIAgentFeishuChannelView: View {
         let previousBots = bots
         let previousSavedBots = savedBots
         bots = updated
-        var out = savedC
-        out.agentId = agentId
-        out.installed = nil
-        out.domain = nil
-        out.connectionMode = nil
-        out.dmPolicy = nil
+        var out = updateBody(savedC)
         out.bots = updated
         isSaving = true
         defer { isSaving = false }
@@ -442,6 +628,12 @@ struct AIAgentFeishuChannelView: View {
             // 空值归一（未配置时 replyMode/requireMention 可能为空串，抓包默认 auto/true）
             if (loaded.replyMode ?? "").isEmpty { loaded.replyMode = "auto" }
             if (loaded.requireMention ?? "").isEmpty { loaded.requireMention = "true" }
+            if loaded.builtinManaged == true {
+                // 内置托管：update 必带 groupSessionScope，缺省按整群共享；
+                // 群组策略缺省 allowlist（网页端同口径）
+                if (loaded.groupSessionScope ?? "").isEmpty { loaded.groupSessionScope = "group" }
+                if (loaded.groupPolicy ?? "").isEmpty { loaded.groupPolicy = "allowlist" }
+            }
             if isHermes {
                 // AgentFeishuConfig-UpdateReq 对顶层 GroupPolicy required（get 未配置
                 // 返回空串）；私聊策略在各 Bot 内，同样空串归一 open（抓包提交口径）
@@ -475,12 +667,7 @@ struct AIAgentFeishuChannelView: View {
     /// 成功后同步默认 Bot 的 enabled（服务端随顶层开关联动落库）
     private func toggleTopEnabled(_ on: Bool) async {
         guard !isSaving else { return }
-        var out = savedC
-        out.agentId = agentId
-        out.installed = nil
-        out.domain = nil
-        out.connectionMode = nil
-        out.dmPolicy = nil
+        var out = updateBody(savedC)
         out.enabled = on
         out.bots = savedBots
         isSaving = true
@@ -501,14 +688,7 @@ struct AIAgentFeishuChannelView: View {
     }
 
     private func save() async {
-        var out = c
-        out.agentId = agentId
-        // update 体不含 get 回传的 installed / domain / connectionMode（抓包确认）；
-        // 顶层无私聊策略（dmPolicy 在各 Bot 内）
-        out.installed = nil
-        out.domain = nil
-        out.connectionMode = nil
-        out.dmPolicy = nil
+        var out = updateBody(c)
         // Hermes 网页端无启用开关：保存恒传 enabled:true（抓包确认）；
         // 顶层 GroupPolicy 与 bots[0] 的 DmPolicy 空串按网页端口径回退 open
         // （AgentFeishuConfig-UpdateReq required 拒绝空）

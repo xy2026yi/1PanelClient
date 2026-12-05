@@ -265,6 +265,61 @@ struct CronjobSchedulesEditorView: View {
     }
 }
 
+// MARK: - 访问 URL 编辑页（入口行进入，形态 8：每地址一个 Section + 底部添加）
+
+/// 访问 URL 任务的地址列表编辑：每个地址一个 Section（地址 + 该地址的 User-Agent），
+/// 节头「地址-N」（存在多个时带删除）；页尾添加。
+/// 面板 v2.5.1 起 urlItems 为对象数组 [{url, header}]，User-Agent 留空则请求不带该头
+struct CronjobCurlURLsEditorView: View {
+    @Binding var urlItems: [CronjobURLItem]
+
+    var body: some View {
+        Form {
+            ForEach($urlItems) { $item in
+                Section {
+                    OutlinedTextField(label: L10n.t("URL 地址"),
+                                      prompt: "https://example.com",
+                                      text: $item.url,
+                                      keyboardType: .URL)
+                    OutlinedTextField(label: L10n.t("User-Agent"),
+                                      prompt: L10n.t("可选"),
+                                      text: $item.header)
+                } header: {
+                    HStack {
+                        Text(L10n.f("地址 %ld", index(of: item) + 1))
+                        Spacer()
+                        if urlItems.count > 1 {
+                            Button(L10n.t("删除地址")) {
+                                urlItems.removeAll { $0.id == item.id }
+                            }
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                        }
+                    }
+                }
+            }
+
+            Section {
+                Button {
+                    urlItems.append(CronjobURLItem())
+                } label: {
+                    Label(L10n.t("添加"), systemImage: "plus.circle")
+                        .foregroundStyle(Color.accentColor)
+                }
+            } footer: {
+                Text(L10n.t("任务执行时将依次访问每个地址；User-Agent 为该地址的请求头，留空则不带"))
+            }
+        }
+        .navigationTitle(L10n.t("访问 URL"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// 查找某个地址在数组中的下标（用于显示「地址 N」）
+    private func index(of item: CronjobURLItem) -> Int {
+        urlItems.firstIndex { $0.id == item.id } ?? 0
+    }
+}
+
 // MARK: - 备份目录或文件：文件范围编辑页（形态 7.1）
 
 /// 文件路径多行编辑：一行一个文件，右上角文件浏览器按钮可从服务端选择文件追加

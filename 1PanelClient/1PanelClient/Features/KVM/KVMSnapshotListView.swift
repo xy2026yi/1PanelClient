@@ -2,7 +2,7 @@
 //  KVMSnapshotListView.swift
 //  1PanelClient
 //
-//  虚拟机快照页（入口在虚拟机卡片「快照」按钮）：POST /xpack/vms/snapshots/list 列表、
+//  虚拟机快照页（入口在虚拟机卡片「快照」按钮）：POST /vms/snapshots/list 列表、
 //  右上角创建（默认名 snap-yyyyMMddHHmmss，任务式）、长按恢复（仅关机态，
 //  二次确认后任务式）。原详情页内嵌快照区迁至此独立页。
 //

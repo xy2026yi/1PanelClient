@@ -210,8 +210,10 @@ struct MonitorSettingsView: View {
 
     private func cleanMonitor() async {
         do {
+            // 本页为主机监控：请求体须带 type=host（v2.4.0 起必填，缺体会被参数校验拒绝）
             let _: EmptyResponse = try await client.send(
                 path: APIEndpoint.hostsMonitorClean.path,
+                body: MonitorCleanRequest(type: "host"),
                 timeout: 120, as: EmptyResponse.self)
             toastMessage = L10n.t("已清空监控记录")
         } catch {

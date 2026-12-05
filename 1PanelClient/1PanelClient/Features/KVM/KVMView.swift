@@ -2,9 +2,12 @@
 //  KVMView.swift
 //  1PanelClient
 //
-//  虚拟机管理根页（高级功能分组，/xpack/vms/*，专业版门禁；logs/高级功能-KVM.md 抓包 2026-10-23）：
+//  虚拟机管理根页（高级功能分组，/api/v2/vms/*；logs/高级功能-KVM.md 抓包 2026-10-23 时为
+//  专业版 /xpack/vms/*，面板 v2.5.0 起下放社区版改挂 /vms——路由/DTO 同构、仅前缀变化，
+//  不再受高级功能门禁；数量上限随 search 的 limit 下发）：
 //  进页先 GET environment 做依赖门控——未就绪不可使用功能，仅显示 libvirt（详情
-//  /dev/kvm）/ storage（附目录路径）两行 已启用·未启用 提示 + 重新检测；就绪后分段
+//  /dev/kvm）/ storage（附目录路径）两行 已启用·未启用 提示 + 一键安装依赖 + 重新检测；
+//  就绪后分段
 //  概览 / 虚拟机 / 镜像 / 模版 / 网络 / 存储池（概览为默认段，KVMOverviewView）。
 //  虚拟机段：卡片列表（每台一卡：点击卡进详情、长按弹操作菜单——电源 / 编辑 / 重命名 / 删除，
 //  卡上常驻 控制台·健康检查·监控·快照·磁盘管理·转为模版 六个快捷按钮（3×2 网格，按状态可用）），
@@ -35,10 +38,18 @@ struct KVMView: View {
             if vm.isCheckingEnvironment && vm.environment == nil {
                 LoadingStateView()
             } else if let env = vm.environment, !env.isReady {
-                KVMEnvironmentView(environment: env, isChecking: vm.isCheckingEnvironment) {
-                    await vm.checkEnvironment()
-                    if vm.environment?.isReady == true { await vm.loadSegment() }
-                }
+                KVMEnvironmentView(
+                    environment: env,
+                    isChecking: vm.isCheckingEnvironment,
+                    isEnabling: vm.isEnablingEnvironment,
+                    onRetry: {
+                        await vm.checkEnvironment()
+                        if vm.environment?.isReady == true { await vm.loadSegment() }
+                    },
+                    onEnable: {
+                        // 安装依赖为同步长请求；就绪后直接进入功能并加载当前段
+                        if await vm.enableEnvironment() { await vm.loadSegment() }
+                    })
             } else if vm.environment == nil, let err = vm.environmentError {
                 ContentUnavailableView {
                     Label(L10n.t("加载失败"), systemImage: "wifi.exclamationmark")
@@ -100,11 +111,19 @@ struct KVMView: View {
 
 /// 依赖未就绪：仅显示 libvirt / storage 两行 已启用·未启用 状态——libvirt 行
 /// 详情为 /dev/kvm（kvmMessage，KVM 设备并入 libvirt 行），storage 行附目录路径；
-/// 功能不可用，提供重新检测。安装依赖需在面板网页端完成
+/// 功能不可用，提供 一键安装依赖（POST /vms/environment/enable，面板 v2.5.x 社区版
+/// 开放）+ 重新检测。架构不支持（archSupported=false）时安装无从谈起，不出安装按钮
 struct KVMEnvironmentView: View {
     let environment: KVMEnvironment
     let isChecking: Bool
+    var isEnabling: Bool = false
     let onRetry: () async -> Void
+    var onEnable: (() async -> Void)? = nil
+
+    /// 架构受支持才可一键安装（其余缺失项均可在服务端补齐）
+    private var canEnable: Bool {
+        onEnable != nil && environment.archSupported != false
+    }
 
     var body: some View {
         List {
@@ -116,10 +135,23 @@ struct KVMEnvironmentView: View {
             } header: {
                 SectionLabel(title: L10n.t("依赖检查"), systemImage: "stethoscope")
             } footer: {
-                Text(L10n.t("依赖检查未通过，功能不可用；请在面板网页端完成依赖安装后重新检测。"))
+                Text(canEnable
+                     ? L10n.t("依赖检查未通过，功能暂不可用。可一键安装缺失的依赖（耗时较长，请勿离开本页），或到面板网页端处理。")
+                     : L10n.t("依赖检查未通过，功能不可用；请在面板网页端完成依赖安装后重新检测。"))
             }
 
             Section {
+                if canEnable {
+                    Button {
+                        Task { await onEnable?() }
+                    } label: {
+                        HStack {
+                            if isEnabling { ProgressView() } else { Text(L10n.t("安装依赖")) }
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .disabled(isChecking || isEnabling)
+                }
                 Button {
                     Task { await onRetry() }
                 } label: {
@@ -128,7 +160,7 @@ struct KVMEnvironmentView: View {
                     }
                     .frame(maxWidth: .infinity)
                 }
-                .disabled(isChecking)
+                .disabled(isChecking || isEnabling)
             }
         }
         .listStyle(.insetGrouped)
@@ -254,6 +286,10 @@ struct KVMVMListView: View {
     /// 列表与工具栏/轮询（body 整链在 Xcode 26.6 下类型检查超时，拆段独立检查）
     private var listContent: some View {
         List {
+            // 数量上限提示（面板 v2.5.x 随 search 下发：社区版 1 台 / 专业版 5 台）
+            if let limit = vm.vmLimit {
+                limitSection(limit)
+            }
             if vm.vms.isEmpty {
                 vmEmptySection
             } else {
@@ -289,12 +325,27 @@ struct KVMVMListView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .disabled(vm.isVMCountLimitReached)
                 .accessibilityLabel(L10n.t("创建虚拟机"))
             }
         }
         // 创建中 / 关机中等过渡态轮询，稳定后停
         .adaptivePolling(interval: 5, isActive: { vm.hasTransitioningVM }) {
             await vm.loadVMs()
+        }
+    }
+
+    /// 数量上限提示（网页端列表顶部同款提示条；达到上限后创建入口置灰）
+    private func limitSection(_ limit: Int) -> some View {
+        Section {
+            Label(
+                vm.isVMCountLimitReached
+                    ? L10n.f("已达数量上限，当前版本最多可创建 %ld 台虚拟机", limit)
+                    : L10n.f("当前版本最多可创建 %ld 台虚拟机", limit),
+                systemImage: vm.isVMCountLimitReached ? "exclamationmark.triangle" : "info.circle"
+            )
+            .font(.footnote)
+            .foregroundStyle(vm.isVMCountLimitReached ? .orange : .secondary)
         }
     }
 
