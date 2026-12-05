@@ -4698,6 +4698,17 @@
         }
       }
     },
+    "与后端建立连接的超时时间" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeout for establishing a connection to the backend"
+          }
+        }
+      }
+    },
     "与计划任务中备份数据库的参数一致；不选则使用默认方式备份" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12471,6 +12482,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Backend Host fills proxy_set_header Host; the default $host keeps the host from the client request"
+          }
+        }
+      }
+    },
+    "向后端发送请求的超时时间" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeout for sending a request to the backend"
           }
         }
       }
@@ -30053,6 +30075,17 @@
         }
       }
     },
+    "由 %@ 设置，请在该文件中修改" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set in %@; edit it in that file"
+          }
+        }
+      }
+    },
     "由 libvirt DHCP 分配给虚拟机的地址。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -32447,6 +32480,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waiting…"
+          }
+        }
+      }
+    },
+    "等待后端响应的超时时间" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeout for waiting for a response from the backend"
           }
         }
       }
@@ -38013,6 +38057,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Timeout must be a non-negative integer"
+          }
+        }
+      }
+    },
+    "超时时间须为大于 0 的数字" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeout must be a number greater than 0"
           }
         }
       }

@@ -5,6 +5,8 @@
 //  OpenResty 管理增强（网站页 OpenResty 卡展开区入口）：
 //    状态     - GET  /openresty/status  运行指标
 //    性能调整 - POST /openresty/scope   读取 http-per 参数，/openresty/update 保存
+//               （字段定义与取值 / 提交规则见 OpenRestyPerfField：面板 v2.5.0 起含三项
+//               反向代理超时，未改动的时间值不提交；include 来源的指令只读）
 //    模块     - GET  /openresty/modules 列表/详情/开关，/openresty/build 构建（任务进度）
 //    其他     - GET/POST /openresty/https  HTTPS防窜站 / 拒绝默认SSL握手
 //
@@ -89,52 +91,52 @@ struct OpenRestyStatusView: View {
 struct OpenRestyPerformanceView: View {
     @ObservedObject var vm: WebsitesViewModel
 
-    /// 数值字段定义（gzip 单独用开关展示，不在此列）
-    private struct PerfField {
-        let key: String
-        let desc: String
-        let unit: String?
-    }
-
-    private static let fields: [PerfField] = [
-        PerfField(key: "server_names_hash_bucket_size", desc: "服务器名字的hash表大小", unit: nil),
-        PerfField(key: "client_header_buffer_size", desc: "客户端请求的头buffer大小", unit: "K"),
-        PerfField(key: "client_max_body_size", desc: "最大上传文件", unit: "MB"),
-        PerfField(key: "keepalive_timeout", desc: "连接超时时间", unit: nil),
-        PerfField(key: "gzip_min_length", desc: "最小压缩文件", unit: "KB"),
-        PerfField(key: "gzip_comp_level", desc: "压缩率", unit: nil),
-    ]
-
-    /// 数字部分（原始值去掉字母后缀）
+    /// 各字段可编辑的数字部分（原始值去掉字母后缀）；后缀 / include 来源 / 时间类字段的
+    /// 载入值见 baseline。字段定义与取值、提交规则在 OpenRestyPerfField / OpenRestyPerfForm
     @State private var values: [String: String] = [:]
-    /// 原始值的字母后缀（32k → k），保存时拼回
-    @State private var suffixes: [String: String] = [:]
+    @State private var baseline = OpenRestyPerfForm.Baseline()
     @State private var gzipOn = true
+    /// 面板版本（/settings/search 的 systemVersion）：v2.5.0 起才进入 http-per 白名单的
+    /// 反向代理超时三项据此外显；取不到按支持
+    @State private var panelVersion: String?
     @State private var isLoading = false
     @State private var isSaving = false
     @State private var loadError: String?
 
+    /// 当前面板支持的字段
+    private var fields: [OpenRestyPerfField] {
+        OpenRestyPerfField.all.filter { $0.isSupported(panelVersion: panelVersion) }
+    }
+
     var body: some View {
         Group {
-            if isLoading && values.isEmpty {
+            if isLoading && baseline.isEmpty {
                 LoadingStateView()
-            } else if let err = loadError, values.isEmpty {
+            } else if let err = loadError, baseline.isEmpty {
                 LoadErrorStateView(message: err) {
                     Task { await load() }
                 }
             } else {
                 Form {
                     Section {
-                        ForEach(Self.fields, id: \.key) { field in
+                        ForEach(fields, id: \.key) { field in
                             perfRow(field)
                         }
 
                         VStack(alignment: .leading, spacing: 4) {
                             // 二值设置用系统 Toggle（形态 4），替代原 on/off segmented
                             Toggle(L10n.t("gzip"), isOn: $gzipOn)
+                                .disabled(baseline.sourced["gzip"] != nil)
                             Text(L10n.t("是否开启压缩传输"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                            if let source = baseline.sourced["gzip"] {
+                                Text(L10n.f("由 %@ 设置，请在该文件中修改", source))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                                    .truncationMode(.middle)
+                            }
                         }
                     } header: {
                         Text(L10n.t("性能调整"))
@@ -155,7 +157,7 @@ struct OpenRestyPerformanceView: View {
                         Text(L10n.t("保存")).bold()
                     }
                 }
-                .disabled(isSaving || isLoading || values.isEmpty)
+                .disabled(isSaving || isLoading || baseline.isEmpty)
             }
         }
         .task { await load() }
@@ -163,8 +165,18 @@ struct OpenRestyPerformanceView: View {
         .toastOverlay(message: $vm.toastMessage)
     }
 
-    private func perfRow(_ field: PerfField) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private func perfRow(_ field: OpenRestyPerfField) -> some View {
+        let source = baseline.sourced[field.key]
+        // 固定单位标注的字段（K / MB）照旧；时间类字段标注该值实际带的后缀（60 → s）
+        let unit: String?
+        if let fixed = field.unit {
+            unit = fixed
+        } else if field.builtInDefault != nil {
+            unit = baseline.suffixes[field.key] ?? ""
+        } else {
+            unit = nil
+        }
+        return VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(field.key)
                     .font(.dataMonospacedBody)
@@ -178,50 +190,48 @@ struct OpenRestyPerformanceView: View {
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 110)
-                if let unit = field.unit {
+                .disabled(source != nil)
+                if let unit, !unit.isEmpty {
+                    // 固定单位（K / MB）不超出 28pt；时间类字段的复合后缀（m30s）可加宽
                     Text(unit)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .frame(width: 28, alignment: .leading)
+                        .lineLimit(1)
+                        .frame(minWidth: 28, alignment: .leading)
                 }
             }
             Text(L10n.t(field.desc))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            if let source {
+                // 面板 v2.5.1：指令由 include 文件设置，只读且保存时不提交（网页端同口径）
+                Text(L10n.f("由 %@ 设置，请在该文件中修改", source))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .truncationMode(.middle)
+            }
         }
-    }
-
-    /// "32k" → ("32", "k")；"512" → ("512", "")
-    private static func splitValue(_ raw: String) -> (num: String, suffix: String) {
-        let trimmed = raw.trimmingCharacters(in: .whitespaces)
-        let num = String(trimmed.prefix { !$0.isLetter })
-        let suffix = String(trimmed.dropFirst(num.count))
-        return (num, suffix)
     }
 
     private func load() async {
         isLoading = true
         defer { isLoading = false }
         do {
-            let items: [OpenRestyScopeItem] = try await vm.client.send(
+            // 参数与面板版本并发拉取：版本决定 v2.5.0 起才支持的字段是否展示
+            async let itemsTask = vm.client.send(
                 path: APIEndpoint.openrestyScope.path,
                 body: OpenRestyScopeRequest(scope: "http-per"),
                 as: [OpenRestyScopeItem].self
             )
-            var nums: [String: String] = [:]
-            var sfxs: [String: String] = [:]
-            for item in items {
-                let raw = item.params?.first ?? ""
-                if item.name == "gzip" {
-                    gzipOn = raw.lowercased() != "off"
-                    continue
-                }
-                let (num, suffix) = Self.splitValue(raw)
-                nums[item.name] = num
-                sfxs[item.name] = suffix
-            }
-            values = nums
-            suffixes = sfxs
+            async let settingsTask = try? await vm.client.send(
+                path: APIEndpoint.settingsSearchPanel.path, as: SettingInfo.self)
+            let items: [OpenRestyScopeItem] = try await itemsTask
+            panelVersion = await settingsTask?.systemVersion
+            let loaded = OpenRestyPerfForm.load(items, fields: fields)
+            values = loaded.values
+            baseline = loaded.baseline
+            gzipOn = baseline.gzipOn
             loadError = nil
         } catch let err as APIError {
             loadError = err.errorDescription ?? L10n.t("未知错误")
@@ -231,13 +241,15 @@ struct OpenRestyPerformanceView: View {
     }
 
     private func save() async {
-        var params: [String: String] = ["gzip": gzipOn ? "on" : "off"]
-        for field in Self.fields {
-            let num = (values[field.key] ?? "").trimmingCharacters(in: .whitespaces)
-            guard !num.isEmpty, Double(num) != nil else { continue }
-            params[field.key] = num + (suffixes[field.key] ?? "")
-        }
-        guard params.count == Self.fields.count + 1 else {
+        let params: [String: String]
+        do {
+            params = try OpenRestyPerfForm.params(
+                fields: fields, baseline: baseline, values: values, gzipOn: gzipOn)
+        } catch OpenRestyPerfForm.ValidationError.invalidTimeout {
+            vm.alertMessage = L10n.t("超时时间须为大于 0 的数字")
+            vm.showAlert = true
+            return
+        } catch {
             vm.alertMessage = L10n.t("请填写完整的性能参数")
             vm.showAlert = true
             return
@@ -251,6 +263,11 @@ struct OpenRestyPerformanceView: View {
                 body: OpenRestyParamsUpdateRequest(scope: "http-per", operate: "update", params: params),
                 as: EmptyResponse.self
             )
+            // 已提交的时间类字段以提交值为新的载入值：之后再改回原值才会被判为「有改动」
+            // 而重新提交（否则会因与旧载入值相同被跳过，表单与服务端配置不一致）
+            for (key, raw) in params where baseline.timeValues[key] != nil {
+                baseline.timeValues[key] = raw
+            }
             vm.showToast(L10n.t("性能参数已保存"))
         } catch let err as APIError {
             vm.alertMessage = L10n.f("保存失败：%@", err.errorDescription ?? L10n.t("未知错误"))
