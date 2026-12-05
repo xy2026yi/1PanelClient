@@ -55,7 +55,7 @@ struct AIAgentPluginsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $segment) {
+            Picker(L10n.t(""), selection: $segment) {
                 Text(L10n.t("已安装")).tag(Segment.installed)
                 Text(L10n.t("插件市场")).tag(Segment.market)
             }
@@ -147,7 +147,7 @@ struct AIAgentPluginsView: View {
                                 .lineLimit(1)
                             HStack(spacing: 8) {
                                 if let version = plugin.version, !version.isEmpty {
-                                    Text("v\(version)")
+                                    Text(verbatim: "v\(version)")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -160,7 +160,7 @@ struct AIAgentPluginsView: View {
                         if operatingPluginID == plugin.id {
                             ProgressView().scaleEffect(0.8)
                         } else {
-                            Toggle("", isOn: Binding(
+                            Toggle(L10n.t(""), isOn: Binding(
                                 get: { plugin.enabled ?? false },
                                 set: { on in
                                     Task { await operate(plugin, enabled: on) }
@@ -273,7 +273,7 @@ struct AIAgentPluginsView: View {
                 }
                 HStack(spacing: 8) {
                     if let version = plugin.version, !version.isEmpty {
-                        Text("v\(version)")
+                        Text(verbatim: "v\(version)")
                     }
                     if plugin.official == true {
                         StatusBadge(text: L10n.t("官方"), color: .blue)

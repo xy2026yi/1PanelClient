@@ -427,7 +427,7 @@ struct AIAgentCreateView: View {
                                    zoomable: true, monospaced: true,
                                    text: $customCompose)
         } header: {
-            Text("docker-compose.yml")
+            Text(L10n.t("docker-compose.yml"))
         } footer: {
             Text(L10n.t("编辑后将使用自定义内容覆盖默认编排文件"))
         }

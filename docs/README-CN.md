@@ -38,7 +38,7 @@ iOS 客户端 for [1Panel](https://1panel.cn) — 开源 Linux 服务器运维�
 - Fail2ban（黑白名单 / 配置编辑）、FTP（账号管理）、病毒扫描（ClamAV 规则 / 报告）、进程守护（Supervisor）、磁盘管理（分区 / 挂载）、缓存清理
 
 **高级功能**
-- KVM 虚拟机管理（1Panel 专业版）：虚拟机创建 / 启停 / 编辑 / 删除 / 转模版、VNC 控制台（自研 RFB over WebSocket：Tight / hextile / RAW 解码，触摸与外接键盘输入）、监控图表、快照、磁盘扩容、ISO 镜像（本地上传 / 远程下载）、模版、网络（NAT / Bridge / Macvtap）与存储池管理、孤立数据清理
+- KVM 虚拟机管理（面板 v2.5.0 起社区版可用，此前为 1Panel 专业版；社区版最多 1 台）：虚拟机创建 / 启停 / 编辑 / 删除 / 转模版、VNC 控制台（自研 RFB over WebSocket：Tight / hextile / RAW 解码，触摸与外接键盘输入）、监控图表、快照、磁盘扩容、ISO 镜像（本地上传 / 远程下载）、模版、网络（NAT / Bridge / Macvtap）与存储池管理、孤立数据清理
 - GPU 监控、WAF（状态 / 监控 / 黑白名单与 IP 组 / 网站 / 全局配置）、网站监控、多机管理（1Panel 专业版，App 全局跟随当前节点）
 
 **面板**

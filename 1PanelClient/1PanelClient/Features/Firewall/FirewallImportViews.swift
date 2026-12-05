@@ -481,7 +481,7 @@ struct FirewallDockerImportView: View {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 8) {
-                                            Text("\(policy.hostIP):\(String(policy.hostPort))")
+                                            Text(verbatim: "\(policy.hostIP):\(String(policy.hostPort))")
                                                 .font(.dataMonospacedBody.bold())
                                             Text(policy.protocolField.uppercased())
                                                 .font(.caption)
@@ -834,7 +834,7 @@ struct FirewallDockerExportPickerView: View {
                                 HStack {
                                     VStack(alignment: .leading, spacing: 3) {
                                         HStack(spacing: 8) {
-                                            Text("\(policy.hostIP):\(String(policy.hostPort))")
+                                            Text(verbatim: "\(policy.hostIP):\(String(policy.hostPort))")
                                                 .font(.dataMonospacedBody.bold())
                                             Text(policy.protocolField.uppercased())
                                                 .font(.caption)

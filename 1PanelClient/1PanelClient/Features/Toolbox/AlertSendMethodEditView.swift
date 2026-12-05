@@ -235,9 +235,9 @@ struct AlertSendMethodEditView: View {
                 AlertWebhookBodyView(config: $webhook)
             } label: {
                 HStack {
-                    Text("Body")
+                    Text(L10n.t("Body"))
                     Spacer()
-                    Text("\(webhook.presetEnum.displayName) · \(webhook.bodyTypeEnum.displayName)")
+                    Text(verbatim: "\(webhook.presetEnum.displayName) · \(webhook.bodyTypeEnum.displayName)")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -248,7 +248,7 @@ struct AlertSendMethodEditView: View {
                 AlertWebhookHeadersView(config: $webhook)
             } label: {
                 HStack {
-                    Text("Headers")
+                    Text(L10n.t("Headers"))
                     Spacer()
                     let count = webhook.headers?.count ?? 0
                     Text(count == 0 ? L10n.t("未设置") : L10n.f("%ld 条", count))

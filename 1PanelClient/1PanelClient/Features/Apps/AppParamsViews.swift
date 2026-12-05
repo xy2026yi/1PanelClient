@@ -152,7 +152,7 @@ struct UpdateParamsView: View {
                     } label: {
                         // plain 样式命中区只有文字部分，补全行矩形命中
                         HStack {
-                            Text("docker-compose.yml")
+                            Text(L10n.t("docker-compose.yml"))
                             Spacer()
                             Text(composeSummary)
                                 .font(.subheadline)
@@ -167,7 +167,7 @@ struct UpdateParamsView: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("docker-compose")
+                Text(L10n.t("docker-compose"))
             } footer: {
                 if editCompose {
                     Text(L10n.t("编辑后将使用自定义内容覆盖默认编排文件"))
@@ -427,7 +427,7 @@ struct ComposeEditorView: View {
                 HStack {
                     Text(L10n.t("当前版本"))
                     Spacer()
-                    Text("v\(app.version ?? "?")")
+                    Text(verbatim: "v\(app.version ?? "?")")
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
                 }
@@ -460,7 +460,7 @@ struct ComposeEditorView: View {
                 HStack(spacing: 8) {
                     Text(useCustom ? L10n.t("自定义配置（可编辑）") : L10n.t("新版本"))
                     Spacer()
-                    Text("v\(version.version ?? "?")")
+                    Text(verbatim: "v\(version.version ?? "?")")
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)
                     if useCustom || !newCompose.isEmpty {
@@ -488,7 +488,7 @@ struct ComposeEditorView: View {
                 }
             }
         }
-        .navigationTitle("docker-compose.yml")
+        .navigationTitle(L10n.t("docker-compose.yml"))
         .navigationBarTitleDisplayMode(.inline)
         // 新配置全屏页：与内嵌区共享同一份绑定，来回切换状态不丢
         .navigationDestination(isPresented: $showFullNewCompose) {

@@ -227,6 +227,67 @@ struct AIAgentChannelModelsTests {
         #expect(feishuObj["connectionMode"] == nil)
     }
 
+    @Test("飞书 v2.5.1 内置托管：get 解码托管标记，update 回带 groupSessionScope、不回传托管标记")
+    func feishuBuiltinManaged() throws {
+        let json = """
+        {"builtinManaged": true, "legacyConfigured": true, "groupSessionScope": "group_topic",
+         "builtinAvailable": true, "legacy": true, "enabled": true, "threadSession": true,
+         "replyMode": "", "streaming": false, "requireMention": "true", "groupPolicy": "allowlist",
+         "groupAllowFrom": ["oc_1"], "domain": "feishu", "connectionMode": "websocket",
+         "bots": [{"accountId": "default", "name": "Default", "enabled": true, "isDefault": true,
+                   "appId": "cli_1", "appSecret": "s", "dmPolicy": "pairing", "allowFrom": []}],
+         "installed": true}
+        """
+        var c = try JSONDecoder().decode(AIChannelFeishu.self, from: Data(json.utf8))
+        #expect(c.builtinManaged == true)
+        #expect(c.builtinAvailable == true)
+        #expect(c.legacy == true)
+        #expect(c.legacyConfigured == true)
+        #expect(c.groupSessionScope == "group_topic")
+        #expect(c.bots?.first?.appSecret == "s")
+
+        // 视图 updateBody 的剥离动作：托管标记置 nil 不编码；groupSessionScope 原样带回
+        // （内置托管的 update 校验 oneof=group group_sender group_topic group_topic_sender，缺失即拒）
+        c.builtinManaged = nil
+        c.builtinAvailable = nil
+        c.legacy = nil
+        c.legacyConfigured = nil
+        c.installed = nil
+        c.domain = nil
+        c.connectionMode = nil
+        let obj = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(c)) as? [String: Any])
+        #expect(obj["groupSessionScope"] as? String == "group_topic")
+        #expect(obj["builtinManaged"] == nil)
+        #expect(obj["builtinAvailable"] == nil)
+        #expect(obj["legacy"] == nil)
+        #expect(obj["legacyConfigured"] == nil)
+
+        // 旧面板（≤ v2.4.x）get 无这些字段：解码不受影响，update 也不带 groupSessionScope
+        let old = try JSONDecoder().decode(AIChannelFeishu.self, from: Data("""
+        {"enabled": false, "threadSession": true, "replyMode": "auto", "streaming": true,
+         "requireMention": "open", "groupPolicy": "open", "installed": true,
+         "bots": [{"accountId": "default", "appId": "cli_1", "appSecret": "s"}]}
+        """.utf8))
+        #expect(old.builtinManaged == nil)
+        #expect(old.groupSessionScope == nil)
+        let oldObj = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(old)) as? [String: Any])
+        #expect(oldObj["groupSessionScope"] == nil)
+    }
+
+    @Test("飞书旧插件切换请求编码（v2.5.1：taskID + 群会话范围 + @ 二态）")
+    func encodeFeishuSwitch() throws {
+        let req = AIAgentFeishuSwitchRequest(
+            agentId: 7, taskID: "5b02afc1-0000-4000-8000-000000000000",
+            streaming: true, groupSessionScope: "group", requireMention: "true")
+        let obj = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(req)) as? [String: Any])
+        #expect(obj["agentId"] as? Int == 7)
+        #expect(obj["taskID"] as? String == "5b02afc1-0000-4000-8000-000000000000")
+        #expect(obj["streaming"] as? Bool == true)
+        #expect(obj["groupSessionScope"] as? String == "group")
+        #expect(obj["requireMention"] as? String == "true")
+        #expect(APIEndpoint.aiAgentFeishuSwitch.path == "/api/v2/ai/agents/channel/feishu/switch")
+    }
+
     @Test("Bot 行身份：空串视为缺失（accountId 优先，其次 name，全空回落稳定组合串）")
     func botIdentityEmptyStrings() {
         #expect(AIChannelBotIdentity.make("123", nil) == "123")

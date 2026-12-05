@@ -31,6 +31,11 @@ CACHE = Path("~/.cache/1panel-diff").expanduser().resolve()
 TAG_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 # 路由注册行（gin：xxxRouter.METHOD("path", handler)）
 ROUTE_RE = re.compile(r'\w*[Rr]outer\.\w+\(\s*"(/[^"]*)"')
+# 扫描目录：agent 为主，core 下另有 apikeys / auth / mcp / 备份等核心路由与 DTO。
+# v2.5.1 适配时发现只扫 agent/router 会漏掉 core 的变更
+# （/api/keys delete|reveal 新增、/welcome 移除均在此），故两处都扫
+ROUTER_DIRS = ("agent/router", "core/router")
+DTO_DIRS = ("agent/app/dto", "core/app/dto")
 
 
 def ensure_source(tag: str) -> Path:
@@ -66,25 +71,26 @@ def read_lines(path: Path) -> list[str]:
 
 
 def extract_routes(base_dir: Path, new_dir: Path) -> tuple[set[str], set[str]]:
-    """全量提取两版的路由注册（文件: path）"""
+    """全量提取两版的路由注册（文件: path；core 下的文件带 core/ 前缀）"""
     def routes(dirpath: Path) -> set[str]:
         result: set[str] = set()
-        router_dir = dirpath / "agent" / "router"
-        if not router_dir.is_dir():
-            return result
-        for go_file in sorted(router_dir.glob("*.go")):
-            for line in read_lines(go_file):
-                m = ROUTE_RE.search(line)
-                if m:
-                    result.add(f"{go_file.name}: {m.group(1)}")
+        for rel in ROUTER_DIRS:
+            router_dir = dirpath / rel
+            if not router_dir.is_dir():
+                continue
+            for go_file in sorted(router_dir.glob("*.go")):
+                label = go_file.name if rel == ROUTER_DIRS[0] else f"core/{go_file.name}"
+                for line in read_lines(go_file):
+                    m = ROUTE_RE.search(line)
+                    if m:
+                        result.add(f"{label}: {m.group(1)}")
         return result
 
     return routes(base_dir), routes(new_dir)
 
 
-def dto_diff(base_dir: Path, new_dir: Path) -> list[str]:
+def _dto_dir_diff(base_sub: Path, new_sub: Path, prefix: str) -> list[str]:
     out = []
-    base_sub, new_sub = base_dir / "agent/app/dto", new_dir / "agent/app/dto"
     base_names = {p.name for p in base_sub.glob("*.go")} if base_sub.is_dir() else set()
     new_names = {p.name for p in new_sub.glob("*.go")} if new_sub.is_dir() else set()
     for fn in sorted(base_names | new_names):
@@ -103,7 +109,14 @@ def dto_diff(base_dir: Path, new_dir: Path) -> list[str]:
             detail.append(f"新增类型 {len(added)}：{', '.join(sorted(added)[:8])}{'…' if len(added) > 8 else ''}")
         if removed:
             detail.append(f"删除类型 {len(removed)}：{', '.join(sorted(removed)[:8])}{'…' if len(removed) > 8 else ''}")
-        out.append(f"- `dto/{fn}`：{n_changed} 行变更" + (f"（{'；'.join(detail)}）" if detail else ""))
+        out.append(f"- `{prefix}{fn}`：{n_changed} 行变更" + (f"（{'；'.join(detail)}）" if detail else ""))
+    return out
+
+
+def dto_diff(base_dir: Path, new_dir: Path) -> list[str]:
+    out = []
+    for rel in DTO_DIRS:
+        out += _dto_dir_diff(base_dir / rel, new_dir / rel, "dto/" if rel == DTO_DIRS[0] else "core/dto/")
     return out
 
 

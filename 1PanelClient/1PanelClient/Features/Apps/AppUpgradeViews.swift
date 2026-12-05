@@ -103,7 +103,7 @@ struct UpgradeSheetView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(ver.version ?? "v\(ver.detailId)")
                                     .font(.body.bold())
-                                Text("ID: \(ver.detailId)")
+                                Text(verbatim: "ID: \(ver.detailId)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }

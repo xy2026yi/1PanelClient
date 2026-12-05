@@ -133,7 +133,7 @@ struct FirewallSettingsContent: View {
                     Text(L10n.t("面板端口白名单"))
                         .foregroundStyle(.primary)
                     Spacer()
-                    Text("\(vm.settings?.portWhiteList?.count ?? 0)")
+                    Text(verbatim: "\(vm.settings?.portWhiteList?.count ?? 0)")
                         .foregroundStyle(.secondary)
                 }
             }

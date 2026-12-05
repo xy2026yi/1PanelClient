@@ -215,9 +215,19 @@ nonisolated struct SnapshotImportRequest: Encodable {
 
 /// POST /hosts/monitor/setting/update {key, value}
 /// key：MonitorStatus / MonitorStoreDays / MonitorInterval / DefaultNetwork / DefaultIO
+///（另有 GPU 监控的 GPUMonitorStatus / GPUMonitorStoreDays / GPUMonitorInterval；
+/// 面板 v2.5.0 起 VLLM 监控三键已从服务端枚举移除）
 nonisolated struct MonitorSettingUpdateRequest: Encodable {
     let key: String
     let value: String
+}
+
+/// POST /hosts/monitor/clean {type}：清空主机或 GPU 监控历史。
+/// type 为必填枚举 host / gpu（服务端 dto.MonitorClean：CheckBindAndValidate 校验，
+/// 面板 v2.4.0 GPU 监控上线时引入——缺体请求会被 400 拒绝）
+nonisolated struct MonitorCleanRequest: Encodable {
+    /// "host" / "gpu"
+    let type: String
 }
 
 /// GET /hosts/monitor/setting 响应（未抓包：按扁平 [String:String] 防御性解码，

@@ -3,11 +3,11 @@
 //  1PanelClient
 //
 //  虚拟机磁盘管理（关机态，入口在虚拟机卡片「磁盘管理」按钮）：
-//  进页 POST /xpack/vms/info {name, checkDisks:true} 取逐盘可扩容判定——
+//  进页 POST /vms/info {name, checkDisks:true} 取逐盘可扩容判定——
 //  disks[].resizeBlocked 非空（如 "backing" 挂在快照链上）即不可扩容；
 //  光驱不展示（扩容仅针对硬盘）。磁盘列表展示 设备 / 总线 / 格式 / 容量 /
 //  源路径 + 不可扩容标记；扩容表单：设备（仅可选可扩容磁盘）/ 磁盘容量（当前）/
-//  扩容后总容量，提交 POST /xpack/vms/disks/resize {name, target, sizeGiB, taskID} →
+//  扩容后总容量，提交 POST /vms/disks/resize {name, target, sizeGiB, taskID} →
 //  页内推入任务进度（operateNode=local），完成后重拉 info 与虚拟机列表。
 //
 
@@ -143,7 +143,7 @@ struct KVMDiskManageView: View {
             HStack(spacing: 8) {
                 Image(systemName: "internaldrive")
                     .foregroundStyle(.secondary)
-                Text("\(disk.target ?? "-") · \(disk.bus ?? "-") · \(disk.format ?? "-")")
+                Text(verbatim: "\(disk.target ?? "-") · \(disk.bus ?? "-") · \(disk.format ?? "-")")
                     .font(.subheadline.weight(.medium))
                 if let giB = disk.capacityGiB {
                     Text(L10n.f("%ld GB", giB))

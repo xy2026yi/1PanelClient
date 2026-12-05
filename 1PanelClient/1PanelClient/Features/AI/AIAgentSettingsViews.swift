@@ -460,12 +460,12 @@ struct AIAgentSettingsView: View {
                             }
                         }) {
                             if showPassword {
-                                TextField("", text: $password)
+                                TextField(L10n.t(""), text: $password)
                                     .font(.dataMonospacedBody)
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                             } else {
-                                SecureField("", text: $password)
+                                SecureField(L10n.t(""), text: $password)
                                     .textInputAutocapitalization(.never)
                                     .autocorrectionDisabled()
                             }

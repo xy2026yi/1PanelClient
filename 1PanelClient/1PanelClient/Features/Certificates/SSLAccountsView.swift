@@ -146,7 +146,7 @@ struct AcmeAccountRow: View {
                     .lineLimit(1)
                 HStack(spacing: 8) {
                     Text(AcmeType(rawValue: account.type)?.displayName ?? account.type)
-                    Text("·")
+                    Text(L10n.t("·"))
                     Text(SSLKeyType(rawValue: account.keyType)?.displayName ?? account.keyType)
                 }
                 .font(.caption)

@@ -457,40 +457,92 @@ struct KVMModelsTests {
 
     // MARK: 端点
 
-    @Test("KVM 端点路径与方法（environment 为 GET，其余 POST）")
+    @Test("KVM 端点路径与方法（environment 为 GET，其余 POST；面板 v2.5.0 起由 /xpack/vms 改挂社区版 /vms）")
     func endpoints() {
-        #expect(APIEndpoint.kvmEnvironment.path == "/api/v2/xpack/vms/environment")
+        #expect(APIEndpoint.kvmEnvironment.path == "/api/v2/vms/environment")
         #expect(APIEndpoint.kvmEnvironment.method == "GET")
-        #expect(APIEndpoint.kvmCreate.path == "/api/v2/xpack/vms")
-        #expect(APIEndpoint.kvmDelete.path == "/api/v2/xpack/vms/del")
-        #expect(APIEndpoint.kvmStats.path == "/api/v2/xpack/vms/stats")
-        #expect(APIEndpoint.kvmHealthCheck.path == "/api/v2/xpack/vms/health/check")
-        #expect(APIEndpoint.kvmSnapshotList.path == "/api/v2/xpack/vms/snapshots/list")
-        #expect(APIEndpoint.kvmSnapshotRecover.path == "/api/v2/xpack/vms/snapshots/recover")
-        #expect(APIEndpoint.kvmInfo.path == "/api/v2/xpack/vms/info")
+        // 一键安装依赖（v2.5.x 社区版开放）：POST /vms/environment/enable
+        #expect(APIEndpoint.kvmEnvironmentEnable.path == "/api/v2/vms/environment/enable")
+        #expect(APIEndpoint.kvmEnvironmentEnable.method == "POST")
+        // 全部端点已离开专业版 xpack 前缀（控制台 WS 路径见 KVMVNCConsoleView 同步修改）
+        for endpoint in [APIEndpoint.kvmEnvironment, .kvmCreate, .kvmConsole, .kvmSync,
+                         .kvmOrphansClean, .kvmISODelete, .kvmTemplateDelete,
+                         .kvmNetworkDelete, .kvmStorageDelete] {
+            #expect(endpoint.path.hasPrefix("/api/v2/vms"))
+        }
+        #expect(APIEndpoint.kvmCreate.path == "/api/v2/vms")
+        #expect(APIEndpoint.kvmDelete.path == "/api/v2/vms/del")
+        #expect(APIEndpoint.kvmStats.path == "/api/v2/vms/stats")
+        #expect(APIEndpoint.kvmHealthCheck.path == "/api/v2/vms/health/check")
+        #expect(APIEndpoint.kvmSnapshotList.path == "/api/v2/vms/snapshots/list")
+        #expect(APIEndpoint.kvmSnapshotRecover.path == "/api/v2/vms/snapshots/recover")
+        #expect(APIEndpoint.kvmInfo.path == "/api/v2/vms/info")
         #expect(APIEndpoint.kvmInfo.method == "POST")
-        #expect(APIEndpoint.kvmDiskResize.path == "/api/v2/xpack/vms/disks/resize")
+        #expect(APIEndpoint.kvmDiskResize.path == "/api/v2/vms/disks/resize")
         #expect(APIEndpoint.kvmDiskResize.method == "POST")
-        #expect(APIEndpoint.kvmISOImportStart.path == "/api/v2/xpack/vms/iso/import/start")
-        #expect(APIEndpoint.kvmISOImportUpdate.path == "/api/v2/xpack/vms/iso/import/update")
-        #expect(APIEndpoint.kvmTemplateCreate.path == "/api/v2/xpack/vms/templates")
-        #expect(APIEndpoint.kvmTemplateDelete.path == "/api/v2/xpack/vms/templates/del")
-        #expect(APIEndpoint.kvmNetworkUpdate.path == "/api/v2/xpack/vms/networks/update")
-        #expect(APIEndpoint.kvmNetworkBridges.path == "/api/v2/xpack/vms/networks/bridges")
+        #expect(APIEndpoint.kvmISOImportStart.path == "/api/v2/vms/iso/import/start")
+        #expect(APIEndpoint.kvmISOImportUpdate.path == "/api/v2/vms/iso/import/update")
+        #expect(APIEndpoint.kvmTemplateCreate.path == "/api/v2/vms/templates")
+        #expect(APIEndpoint.kvmTemplateDelete.path == "/api/v2/vms/templates/del")
+        #expect(APIEndpoint.kvmNetworkUpdate.path == "/api/v2/vms/networks/update")
+        #expect(APIEndpoint.kvmNetworkBridges.path == "/api/v2/vms/networks/bridges")
         #expect(APIEndpoint.kvmNetworkBridges.method == "GET")
-        #expect(APIEndpoint.kvmNetworkInterfaces.path == "/api/v2/xpack/vms/networks/interfaces")
+        #expect(APIEndpoint.kvmNetworkInterfaces.path == "/api/v2/vms/networks/interfaces")
         #expect(APIEndpoint.kvmNetworkInterfaces.method == "GET")
-        #expect(APIEndpoint.kvmStorageCreate.path == "/api/v2/xpack/vms/storages")
+        #expect(APIEndpoint.kvmStorageCreate.path == "/api/v2/vms/storages")
         #expect(APIEndpoint.kvmOperate.method == "POST")
         #expect(APIEndpoint.kvmSync.method == "POST")
-        #expect(APIEndpoint.kvmOrphansScan.path == "/api/v2/xpack/vms/orphans/scan")
-        #expect(APIEndpoint.kvmOrphansClean.path == "/api/v2/xpack/vms/orphans/clean")
+        #expect(APIEndpoint.kvmOrphansScan.path == "/api/v2/vms/orphans/scan")
+        #expect(APIEndpoint.kvmOrphansClean.path == "/api/v2/vms/orphans/clean")
     }
 
-    @Test("KVM 入高级功能门禁与管理分组")
+    @Test("KVM 不再受高级功能门禁（面板 v2.5.0 下放社区版），仍在高级功能分组")
     func gating() {
-        #expect(AdvancedFeatureGate.isGated(.kvm))
+        #expect(!AdvancedFeatureGate.isGated(.kvm))
         #expect(ManageItem.groups.first { $0.items.contains(.kvm) }?.title == L10n.t("高级功能"))
+    }
+
+    @Test("search 响应的数量上限（面板 v2.5.x 随 search 下发 limit：社区 1 / 专业 5 / 企业 0=不限）")
+    func searchLimit() throws {
+        func decode(_ json: String) throws -> KVMSearchResponse {
+            try JSONDecoder().decode(KVMSearchResponse.self, from: Data(json.utf8))
+        }
+        let community = try decode(#"{"items":[],"total":0,"limit":1}"#)
+        #expect(community.countLimit == 1)
+        let enterprise = try decode(#"{"items":[],"total":0,"limit":0}"#)
+        #expect(enterprise.countLimit == nil)   // 0 = 不限
+        // 旧面板（专业版 /xpack/vms）不下发 limit
+        let legacy = try decode(#"{"items":[],"total":0}"#)
+        #expect(legacy.countLimit == nil)
+        // 虚拟机项照常解码（DTO 与原 xpack 版同构）
+        let withVM = try decode(#"{"items":[{"id":1,"name":"vm1","status":"running","cpu":2,"memory":1024}],"total":1,"limit":5}"#)
+        #expect(withVM.items?.first?.displayName == "vm1")
+        #expect(withVM.items?.first?.isRunning == true)
+        #expect(withVM.countLimit == 5)
+    }
+
+    @Test("启用 libvirt 服务入口：libvirt 已安装但未运行才给出（网页端 canEnableDependency 同口径）")
+    func enableLibvirtEntry() throws {
+        func environment(_ json: String) throws -> KVMEnvironment {
+            try JSONDecoder().decode(KVMEnvironment.self, from: Data(json.utf8))
+        }
+        // libvirt 已安装、未运行：其余项（KVM 设备 / 存储目录）是否就绪不影响入口
+        let installedInactive = try environment(
+            #"{"arch":"amd64","archSupported":true,"ready":false,"libvirtExist":true,"libvirtActive":false,"kvmExist":false,"storageExist":false}"#)
+        #expect(installedInactive.canEnableLibvirt)
+        // 已安装且运行中：无可启用之物
+        let running = try environment(#"{"libvirtExist":true,"libvirtActive":true}"#)
+        #expect(!running.canEnableLibvirt)
+        // libvirt 未安装：接口只做服务启动（缺失时服务端返回 ErrRecordNotFound），不出入口
+        let notInstalled = try environment(
+            #"{"arch":"amd64","archSupported":true,"ready":false,"libvirtExist":false,"libvirtActive":false,"kvmExist":false,"storageExist":false}"#)
+        #expect(!notInstalled.canEnableLibvirt)
+        // 架构不支持：服务端提前返回，仅 arch 字段
+        let unsupportedArch = try environment(#"{"arch":"386","archSupported":false,"ready":false}"#)
+        #expect(!unsupportedArch.canEnableLibvirt)
+        // 仅 active 为真（未下发 exist）视为运行中，不出入口
+        let activeOnly = try environment(#"{"libvirtActive":true}"#)
+        #expect(!activeOnly.canEnableLibvirt)
     }
 
     // MARK: 概览统计（网页端同源数据，抓包 2026-10-24 数值逐项核对）

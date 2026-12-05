@@ -99,7 +99,7 @@ struct TerminalSettingsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L10n.t("连接信息"))
                             .foregroundStyle(.primary)
-                        Text("\(vm.conn?.user ?? "—")@\(vm.conn?.addr ?? "—")")
+                        Text(verbatim: "\(vm.conn?.user ?? "—")@\(vm.conn?.addr ?? "—")")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

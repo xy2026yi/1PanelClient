@@ -14,30 +14,50 @@ extension APIClient: @unchecked Sendable {}
 final class APIClient {
     let server: ServerConfig
     private let session: URLSession
+    /// 同步长请求专用 session（显式传 timeout 的 send 走它；资源超时放开，见 init）
+    private let longSession: URLSession
     /// SSE 流式专用 session（无超时，用于日志查看等长连接）
     private let streamSession: URLSession
     /// 上传/下载专用 session（长超时，用于大文件传输）
     private let transferSession: URLSession
 
-    /// 纯配置构造（三个 URLSession + let 赋值），无主线程状态：
+    /// 默认会话的资源超时——单次请求总时长上限。资源超时是会话级配置，请求级
+    /// timeoutInterval 只能放宽「空闲」超时，突破不了这个上限
+    nonisolated static let defaultResourceTimeout: TimeInterval = 30
+
+    /// 纯配置构造（四个 URLSession + let 赋值），无主线程状态：
     /// 标 nonisolated 使 ServerCardMonitor 的并发任务组可在隔离域外直接构造，
     /// 否则默认 MainActor 隔离下该处是 Swift 6 错误
-    nonisolated init(server: ServerConfig) {
+    /// - Parameters:
+    ///   - protocolClasses: URLProtocol 注入（单测 mock 用，nil=正常网络栈；与
+    ///     SessionAuthClient 同款约定）。全局 URLProtocol.registerClass 对带自定义
+    ///     configuration 的 session 不生效，联调只能经此注入
+    ///   - resourceTimeout: 默认会话的资源超时（单测压短以覆盖长请求分流，缺省 30s）
+    nonisolated init(server: ServerConfig, protocolClasses: [AnyClass]? = nil,
+                     resourceTimeout: TimeInterval = APIClient.defaultResourceTimeout) {
         self.server = server
-        let config = URLSessionConfiguration.default
+
+        // 默认会话：空闲 15s / 整次请求 30s
+        let config = Self.standardConfiguration()
         config.timeoutIntervalForRequest = 15
-        config.timeoutIntervalForResource = 30
-        config.requestCachePolicy = .reloadIgnoringLocalCacheData
-        config.urlCache = nil
-        config.httpCookieAcceptPolicy = .always
-        config.httpShouldSetCookies = true
-        config.httpCookieStorage = nil
+        config.timeoutIntervalForResource = resourceTimeout
+        if let protocolClasses { config.protocolClasses = protocolClasses }
         self.session = URLSession(configuration: config)
+
+        // 同步长请求专用（Node 模块安装 / ACME 签发 / 规则重置 / 启用 libvirt 等）：资源超时
+        // 放开，时长由请求级 timeoutInterval 约束——留在默认会话上时 30s 上限会把更大的
+        // 请求级超时一并截断（实测 300s 请求在 30.3s 即 -1001）。缓存 / Cookie 策略与默认会话一致
+        let longConfig = Self.standardConfiguration()
+        longConfig.timeoutIntervalForRequest = 15
+        longConfig.timeoutIntervalForResource = .infinity
+        if let protocolClasses { longConfig.protocolClasses = protocolClasses }
+        self.longSession = URLSession(configuration: longConfig)
 
         let streamConfig = URLSessionConfiguration.default
         streamConfig.timeoutIntervalForRequest = .infinity
         streamConfig.timeoutIntervalForResource = .infinity
         streamConfig.httpCookieAcceptPolicy = .always
+        if let protocolClasses { streamConfig.protocolClasses = protocolClasses }
         self.streamSession = URLSession(configuration: streamConfig)
 
         // 上传/下载专用：大文件传输不受 15s/30s 超时限制
@@ -47,15 +67,33 @@ final class APIClient {
         transferConfig.requestCachePolicy = .reloadIgnoringLocalCacheData
         transferConfig.urlCache = nil
         transferConfig.httpCookieAcceptPolicy = .always
+        if let protocolClasses { transferConfig.protocolClasses = protocolClasses }
         self.transferSession = URLSession(configuration: transferConfig)
     }
 
-    /// 服务器移除（ClientCache.purge）时调用：释放三个 session 的连接池。
+    /// 默认会话与长请求会话的公共配置（两者须保持一致）：不走 URL 缓存、不落 Cookie。
+    /// 超时各会话自行设置
+    nonisolated private static func standardConfiguration() -> URLSessionConfiguration {
+        let config = URLSessionConfiguration.default
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.urlCache = nil
+        config.httpCookieAcceptPolicy = .always
+        config.httpShouldSetCookies = true
+        config.httpCookieStorage = nil
+        return config
+    }
+
+    /// 单测用：默认会话 / 长请求会话实际生效的配置（URLSession 持有的是配置副本）
+    var defaultSessionConfiguration: URLSessionConfiguration { session.configuration }
+    var longSessionConfiguration: URLSessionConfiguration { longSession.configuration }
+
+    /// 服务器移除（ClientCache.purge）时调用：释放四个 session 的连接池。
     /// finishTasksAndInvalidate 让在途请求完成，此后该实例不再接受新请求。
     /// 除此之外任何路径不得调用——持有者可能还会发请求（见 APIClientCache 失效纪律）。
     /// nonisolated：purge 在隔离域外执行
     nonisolated func invalidate() {
         session.finishTasksAndInvalidate()
+        longSession.finishTasksAndInvalidate()
         streamSession.finishTasksAndInvalidate()
         transferSession.finishTasksAndInvalidate()
     }
@@ -119,7 +157,9 @@ final class APIClient {
         }
 
         var request = URLRequest(url: url)
-        // 个别同步阻塞接口（如 Node 模块安装，面板设 10 分钟）需覆盖默认 15s 超时
+        // 个别同步阻塞接口（如 Node 模块安装，面板设 10 分钟）需覆盖默认 15s 超时；
+        // 这类请求同时改走 longSession——默认会话的资源超时会把更大的请求级超时截断
+        let urlSession = timeout == nil ? session : longSession
         if let timeout {
             request.timeoutInterval = timeout
         }
@@ -139,7 +179,7 @@ final class APIClient {
 
         let (data, response): (Data, URLResponse)
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await urlSession.data(for: request)
         } catch {
             throw APIError.networkError(error)
         }
@@ -268,14 +308,22 @@ final class APIClient {
             request.setValue(v, forHTTPHeaderField: k)
         }
 
+        // 面板 v2.5.1 起 /apps/icon 对远程图标不再代理图片字节，而是 302 跳到图标外链
+        // （上游 api/v2/app.go：appicon.IsRemoteURL → c.Redirect）。系统默认跟随重定向
+        // 会把本请求的全部自定义头（1Panel-Token / 1Panel-Timestamp / CurrentNode）
+        // 原样带给跳转目标——面板凭据不得离开面板主机，故禁用自动跳转，3xx 时改走
+        // 无凭据的独立请求取图
         let (data, response): (Data, URLResponse)
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.data(for: request, delegate: NoRedirectDelegate.shared)
         } catch {
             throw APIError.networkError(error)
         }
         guard let http = response as? HTTPURLResponse else {
             throw APIError.invalidResponse
+        }
+        if (300...399).contains(http.statusCode) {
+            return try await fetchRedirectedImage(from: http, panelURL: url)
         }
         // 图标可能返回 html（被安全入口拦截）或 json 错误体
         if let ct = http.value(forHTTPHeaderField: "Content-Type"), ct.contains("text/html") {
@@ -289,6 +337,197 @@ final class APIClient {
             throw APIError.businessError(500, L10n.t("图标接口返回 JSON"))
         }
         return data
+    }
+
+    /// 图标外链取图：逐跳校验目标地址（见 imageRedirectTarget），**不携带任何面板凭据**
+    ///（无签名头 / 入口码 / Cookie），最多发 4 次外链请求（首跳目标 + 至多 3 次续跳）；
+    /// 返回体沿用图标接口同款 html / json 防御
+    private func fetchRedirectedImage(from response: HTTPURLResponse, panelURL: URL) async throws -> Data {
+        var next = try Self.imageRedirectTarget(response, panelURL: panelURL)
+        // 每跳是独立请求，各受默认会话 15s 空闲 / 30s 整次请求约束（最坏约 2 分钟）
+        for hop in 0..<4 {
+            var request = URLRequest(url: next)
+            request.cachePolicy = .reloadIgnoringLocalCacheData
+            request.httpMethod = "GET"
+            let (data, raw): (Data, URLResponse)
+            do {
+                (data, raw) = try await session.data(for: request, delegate: NoRedirectDelegate.shared)
+            } catch {
+                throw APIError.networkError(error)
+            }
+            guard let http = raw as? HTTPURLResponse else {
+                throw APIError.invalidResponse
+            }
+            if (300...399).contains(http.statusCode) {
+                guard hop < 3 else {
+                    throw APIError.httpError(http.statusCode, L10n.t("图标请求失败"))
+                }
+                next = try Self.imageRedirectTarget(http, panelURL: panelURL)
+                continue
+            }
+            if let ct = http.value(forHTTPHeaderField: "Content-Type"), ct.contains("text/html") {
+                throw APIError.htmlBlocked
+            }
+            guard (200...299).contains(http.statusCode) else {
+                throw APIError.httpError(http.statusCode, L10n.t("图标请求失败"))
+            }
+            if let ct = http.value(forHTTPHeaderField: "Content-Type"), ct.contains("application/json") {
+                throw APIError.businessError(500, L10n.t("图标接口返回 JSON"))
+            }
+            return data
+        }
+        throw APIError.invalidResponse
+    }
+
+    /// 图标 3xx 的跳转目标校验（纯函数，internal 供单测）。跳转地址由面板按应用商店
+    /// 元数据给出，客户端不应无条件信任：
+    /// - 仅 http / https，必须带主机，不得含 userinfo；
+    /// - 与面板同源（scheme + host + port 一致）直接放行——反向代理 / 同机图标；
+    /// - 跨源时拒绝环回 / 私有 / 链路本地 / 保留地址（含系统解析器认得的 IPv4 变形
+    ///   写法）与单标签主机名（localhost 等）：面板给的跳转不该把客户端变成对用户内网
+    ///   其它设备发盲请求的跳板；公网域名与公网地址放行（域名不做解析，按字面判定）。
+    /// 不合格一律按图标请求失败处理，调用方回退到字母 / 图标占位
+    static func imageRedirectTarget(_ response: HTTPURLResponse, panelURL: URL) throws -> URL {
+        guard let raw = response.value(forHTTPHeaderField: "Location"),
+              let target = URL(string: raw, relativeTo: panelURL)?.absoluteURL,
+              let scheme = target.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = Self.hostLiteral(of: target), !host.isEmpty,
+              target.user == nil, target.password == nil else {
+            throw APIError.httpError(response.statusCode, L10n.t("图标请求失败"))
+        }
+        let panelScheme = panelURL.scheme?.lowercased() ?? ""
+        let panelHost = Self.hostLiteral(of: panelURL) ?? ""
+        let isSameOrigin = host == panelHost
+            && scheme == panelScheme
+            && (target.port ?? Self.defaultPort(scheme)) == (panelURL.port ?? Self.defaultPort(panelScheme))
+        if isSameOrigin { return target }
+        if Self.isNonPublicHost(host) {
+            throw APIError.httpError(response.statusCode, L10n.t("图标请求失败"))
+        }
+        return target
+    }
+
+    nonisolated private static func defaultPort(_ scheme: String) -> Int {
+        scheme == "https" ? 443 : 80
+    }
+
+    /// URL 的主机字面量（小写、去 IPv6 方括号）。URL.host 是否保留 IPv6 方括号随系统
+    /// 版本而变（实测 iOS 26.5 / 27 不保留），统一剥掉后下游按「含冒号即 IPv6」判定
+    nonisolated static func hostLiteral(of url: URL) -> String? {
+        guard var host = url.host?.lowercased() else { return nil }
+        if host.hasPrefix("["), host.hasSuffix("]") {
+            host = String(host.dropFirst().dropLast())
+        }
+        return host
+    }
+
+    /// 是否环回 / 私有 / 链路本地 / 保留地址，或无法判定为公网的主机名。
+    /// 入参为主机字面量（可带 IPv6 方括号，大小写不敏感）：含冒号按 IPv6 解析判定，
+    /// 其余去尾点后按 IP 字面量 / 域名判定
+    nonisolated static func isNonPublicHost(_ rawHost: String) -> Bool {
+        var host = rawHost.lowercased()
+        if host.hasPrefix("["), host.hasSuffix("]") {
+            host = String(host.dropFirst().dropLast())
+        }
+        if host.contains(":") { return isNonPublicIPv6(host) }
+        // 域名末尾的根点（localhost.）不改变解析结果，判定前去掉，否则会绕过单标签检查
+        while host.hasSuffix(".") { host.removeLast() }
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        // 无点号的单标签名（localhost / 内网主机名 / 纯数字地址）与空标签视为内网
+        guard labels.count > 1, labels.allSatisfy({ !$0.isEmpty }) else { return true }
+        // 系统解析器接受十六进制 / 混合进制的 IPv4 写法（iOS 26.5 实测 0x7f.0.0.1、0x7f.1
+        // 均解析到 127.0.0.1），不能靠「是否含字母」区分域名与 IP：各段都形如 C 整数字面量
+        // 即按 IP 字面量处理，只认规范点分十进制——十六进制、前导零、段数不足等非规范形态
+        // 各家解析器解释不一（前导零在 iOS 按十进制、glibc inet_aton 按八进制），一律拒绝
+        if labels.allSatisfy({ Self.isCIntegerLiteral($0) }) {
+            guard let octets = ipv4Octets(host) else { return true }
+            return isNonPublicIPv4(octets)
+        }
+        // 域名：本地后缀视为内网
+        return [".local", ".localhost", ".internal", ".home.arpa"].contains { host.hasSuffix($0) }
+    }
+
+    /// 是否 C 整数字面量形态：十进制、0x 十六进制或 0 开头八进制（inet_aton 的分段规则）
+    nonisolated private static func isCIntegerLiteral(_ label: Substring) -> Bool {
+        if label.hasPrefix("0x") {
+            return label.dropFirst(2).allSatisfy { $0.isASCII && $0.isHexDigit }
+        }
+        return !label.isEmpty && label.allSatisfy { $0.isASCII && $0.isNumber }
+    }
+
+    /// IPv6 字面量是否非公网（解析失败按非公网处理）：仅放行全球单播 2000::/3
+    ///（ULA fc00::/7、链路本地 fe80::/10、组播 ff00::/8、环回 / 未指定等保留段一律
+    /// 拒绝），文档段 2001:db8::/32 除外；IPv4 映射 / 兼容地址（::ffff:a.b.c.d、::a.b.c.d）
+    /// 按内嵌 IPv4 判定
+    nonisolated private static func isNonPublicIPv6(_ addr: String) -> Bool {
+        guard let groups = ipv6Groups(addr) else { return true }
+        if groups.prefix(5).allSatisfy({ $0 == 0 }), groups[5] == 0 || groups[5] == 0xffff {
+            return isNonPublicIPv4([groups[6] >> 8, groups[6] & 0xff, groups[7] >> 8, groups[7] & 0xff])
+        }
+        guard let first = groups.first, (0x2000...0x3fff).contains(first) else { return true }
+        return first == 0x2001 && groups[1] == 0x0db8
+    }
+
+    /// IPv6 字面量 → 8 组 16 位；支持 :: 压缩与末段内嵌 IPv4，非法返回 nil
+    nonisolated private static func ipv6Groups(_ addr: String) -> [Int]? {
+        let halves = addr.components(separatedBy: "::")
+        guard halves.count <= 2 else { return nil }
+        func groups(_ text: String) -> [Int]? {
+            guard !text.isEmpty else { return [] }
+            let parts = text.components(separatedBy: ":")
+            var out: [Int] = []
+            for (index, part) in parts.enumerated() {
+                if index == parts.count - 1, part.contains(".") {
+                    guard let ipv4 = ipv4Octets(part) else { return nil }
+                    out += [ipv4[0] << 8 | ipv4[1], ipv4[2] << 8 | ipv4[3]]
+                    continue
+                }
+                guard part.count <= 4, part.allSatisfy({ $0.isASCII && $0.isHexDigit }),
+                      let value = Int(part, radix: 16) else { return nil }
+                out.append(value)
+            }
+            return out
+        }
+        guard var head = groups(halves[0]) else { return nil }
+        if halves.count == 1 { return head.count == 8 ? head : nil }
+        guard let tail = groups(halves[1]) else { return nil }
+        // :: 至少代表一个 0 组
+        guard head.count + tail.count <= 7 else { return nil }
+        head += Array(repeating: 0, count: 8 - head.count - tail.count)
+        return head + tail
+    }
+
+    /// 规范点分十进制 IPv4 → 4 个八位组。非规范形态（段数不为 4、前导零、越界、
+    /// 非十进制数字）返回 nil——系统解析器对这类写法另有进制规则，不能按字面数值理解
+    nonisolated private static func ipv4Octets(_ text: String) -> [Int]? {
+        let parts = text.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 4 else { return nil }
+        var octets: [Int] = []
+        for part in parts {
+            guard part.count <= 3, part.allSatisfy({ $0.isASCII && $0.isNumber }),
+                  part == "0" || !part.hasPrefix("0"),
+                  let value = Int(part), value <= 255 else { return nil }
+            octets.append(value)
+        }
+        return octets
+    }
+
+    /// IPv4 是否落在非公网段（IANA 未全球可达的各段；八位组不合法按非公网处理）
+    nonisolated private static func isNonPublicIPv4(_ octets: [Int]) -> Bool {
+        guard octets.count == 4 else { return true }
+        let a = octets[0], b = octets[1], c = octets[2]
+        if a == 0 || a == 10 || a == 127 { return true }                    // 本网络 / 私有 / 环回
+        if a == 100 && (64...127).contains(b) { return true }               // CGNAT 100.64/10
+        if a == 169 && b == 254 { return true }                              // 链路本地
+        if a == 172 && (16...31).contains(b) { return true }                // 私有 172.16/12
+        if a == 192 && b == 168 { return true }                              // 私有 192.168/16
+        if a == 192 && b == 0 && c == 0 { return true }                      // 192.0.0.0/24
+        if a == 192 && b == 0 && c == 2 { return true }                      // 文档 192.0.2.0/24
+        if a == 198 && (b == 18 || b == 19) { return true }                  // 基准测试 198.18/15
+        if a == 198 && b == 51 && c == 100 { return true }                   // 文档 198.51.100.0/24
+        if a == 203 && b == 0 && c == 113 { return true }                    // 文档 203.0.113.0/24
+        if a >= 224 { return true }                                          // 组播 / 保留 / 广播
+        return false
     }
 
     // MARK: - 文件上传/下载
@@ -751,6 +990,20 @@ nonisolated struct AnyEncodable: Encodable {
     }
     func encode(to encoder: Encoder) throws {
         try encodeFunc(encoder)
+    }
+}
+
+/// 禁用自动重定向的任务级代理：对任何 3xx 回 nil，响应原样交付调用方，跳转由
+/// APIClient.fetchImage 自行处理（面板 v2.5.1 起图标接口 302 到外链，不能让系统把
+/// 带签名头的请求原样转发过去）。无可变状态，单例共享
+nonisolated final class NoRedirectDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    static let shared = NoRedirectDelegate()
+
+    func urlSession(_ session: URLSession, task: URLSessionTask,
+                    willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest,
+                    completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
     }
 }
 

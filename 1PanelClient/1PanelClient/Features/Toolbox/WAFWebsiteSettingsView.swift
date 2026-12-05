@@ -148,7 +148,7 @@ struct WAFWebsiteSettingsView: View {
     /// WAF 总开关：独立分组（与「选择网站」同级，不与策略混排）
     private var wafSection: some View {
         Section {
-            Toggle("WAF", isOn: Binding(
+            Toggle(L10n.t("WAF"), isOn: Binding(
                 get: { wafOn },
                 set: { newVal in
                     if newVal {
@@ -160,7 +160,7 @@ struct WAFWebsiteSettingsView: View {
             ))
             .disabled(isOperating)
         } header: {
-            Text("WAF")
+            Text(L10n.t("WAF"))
         }
     }
 
@@ -277,7 +277,7 @@ struct WAFWebsiteSettingsView: View {
                 }
             } label: {
                 HStack {
-                    Text("CDN")
+                    Text(L10n.t("CDN"))
                     Spacer()
                     let cdn = siteConfig?.cdn
                     if cdn?.state == "on" {

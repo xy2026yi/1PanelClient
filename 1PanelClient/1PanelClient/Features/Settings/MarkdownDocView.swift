@@ -145,7 +145,7 @@ struct MarkdownDocView: View {
             inlineText(text, font: .subheadline)
         case .bullet(let text):
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("•")
+                Text(L10n.t("•"))
                     .foregroundStyle(.secondary)
                 inlineText(text, font: .subheadline)
             }

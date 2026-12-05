@@ -673,6 +673,7 @@ enum APIEndpoint {
     case aiAgentWeixinLogin     // POST 微信扫码对接 {agentId}（任务日志中输出二维码 URL）
     case aiAgentChannelDelete   // POST 删除频道对接 {agentId, type}
     case aiAgentChannelPairingApprove // POST 批准配对 {agentId, type, pairingCode[, accountId]}
+    case aiAgentFeishuSwitch    // POST 旧版飞书插件切换到内置（面板 v2.5.1，任务式 {agentId, taskID, streaming, groupSessionScope, requireMention}）
     case aiAgentPluginCheck      // POST 频道插件检查 {agentId, type, checkLatest}（版本/可升级）
     case aiAgentPluginInstall    // POST 频道插件安装 {agentId, type, taskID}（带任务进度）
     case aiAgentPluginUpgrade    // POST 频道插件升级 {agentId, type, taskID}（带任务进度）
@@ -729,11 +730,8 @@ enum APIEndpoint {
     case vllmOperate            // POST 启停/重启 {id, operate, taskID}；删除同端点 operate=delete + forceDelete
     case vllmCompose            // POST 按类型获取 compose 模板 {imageType}
     case vllmCommandTemplateList // POST 启动命令模板列表 {imageType}
-    // vLLM 实例监控（v2.4.0 新增，logs/2.4.0新增vllm.md 抓包 2026-10-23）：
-    // 路径前缀为 /api/v2/ai/vllm/monitor（非 xpack），按 appInstallID 定位实例
-    case vllmMonitorCurrent     // POST 实时指标 {appInstallID}（服务端即时拉 /metrics，无 GPU 时 status=unavailable 全 null）
-    case vllmMonitorSearch      // POST 历史 {appInstallID, startTime, endTime, aggregation: avg|max, group: overview|latency|requests}
-    case vllmMonitorClean       // POST 清空该实例监控记录 {appInstallID}
+    // vLLM 实例监控：面板 v2.5.0 起社区版 /ai/vllm/monitor/* 三端点已删除，监控并入
+    // 专业版 xpack 模块（闭源，新接口未抓包）——客户端监控页随之下线，待抓包后重接
 
     // MARK: - 模型下载器（logs/vLLM与下载器.md 抓包 2026-09-12；标 [推测] 的端点未抓到请求）
     case modelDownloaderSettings       // GET/POST 下载设置（模型目录 / HF 与 ModelScope 端点及令牌）
@@ -750,9 +748,13 @@ enum APIEndpoint {
     case modelDownloaderMSInfo         // POST ModelScope 仓库详情 {repoID}
     case modelDownloaderMSDownload     // POST 从 ModelScope 下载 {repoID}
 
-    // MARK: - 虚拟机管理 KVM（logs/高级功能-KVM.md 抓包 2026-10-23；专业版，受高级功能门禁）
+    // MARK: - 虚拟机管理 KVM（logs/高级功能-KVM.md 抓包 2026-10-23；口径按面板 v2.5.1 源码核对）
+    // 面板 v2.5.0 起由专业版下放社区版：路由 /xpack/vms/* → /vms/*（DTO 同构，
+    // 迁移 20261102-migrate-vm-to-community 把 xpack.db 的虚拟机表迁入社区库），
+    // 不再受高级功能门禁；数量上限随 search 响应的 limit 下发（社区 1 / 专业 5 / 企业不限）
     // 任务类操作返回 {taskID}，进度走 logsTasksRead（operateNode=local）
     case kvmEnvironment            // GET  依赖检测（arch/kvm/libvirt/storage，ready 为总判定）
+    case kvmEnvironmentEnable      // POST 启用运行环境：仅启动已安装的 libvirt 服务，不含安装（同步阻塞，网页端 5 分钟超时）
     case kvmSearch                 // POST 虚拟机分页 {page, pageSize, info}
     case kvmCreate                 // POST 创建虚拟机（全字段 + taskID；从模版启动携 templateID）
     case kvmUpdate                 // POST 编辑 {taskID, name, cpu, memory, isoPaths, network, bootOrder, autoStart, description}（仅 shut off）
@@ -1353,6 +1355,7 @@ enum APIEndpoint {
         case .aiAgentWeixinLogin:    return "/api/v2/ai/agents/channel/weixin/login"
         case .aiAgentChannelDelete:  return "/api/v2/ai/agents/channel/delete"
         case .aiAgentChannelPairingApprove: return "/api/v2/ai/agents/channel/pairing/approve"
+        case .aiAgentFeishuSwitch:   return "/api/v2/ai/agents/channel/feishu/switch"
         case .aiAgentPluginCheck:     return "/api/v2/ai/agents/plugin/check"
         case .aiAgentPluginInstall:   return "/api/v2/ai/agents/plugin/install"
         case .aiAgentPluginUpgrade:   return "/api/v2/ai/agents/plugin/upgrade"
@@ -1398,9 +1401,6 @@ enum APIEndpoint {
         case .vllmOperate:           return "/api/v2/xpack/vllm/operate"
         case .vllmCompose:           return "/api/v2/xpack/vllm/compose"
         case .vllmCommandTemplateList: return "/api/v2/xpack/vllm/command-template/list"
-        case .vllmMonitorCurrent:    return "/api/v2/ai/vllm/monitor/current"
-        case .vllmMonitorSearch:     return "/api/v2/ai/vllm/monitor/search"
-        case .vllmMonitorClean:      return "/api/v2/ai/vllm/monitor/clean"
         case .modelDownloaderSettings:      return "/api/v2/xpack/model/downloader/settings"
         case .modelDownloaderLocalSearch:   return "/api/v2/xpack/model/downloader/local/search"
         case .modelDownloaderLocalDelete:   return "/api/v2/xpack/model/downloader/local/delete"
@@ -1414,43 +1414,44 @@ enum APIEndpoint {
         case .modelDownloaderMSSearch:      return "/api/v2/xpack/model/downloader/modelscope/search"
         case .modelDownloaderMSInfo:        return "/api/v2/xpack/model/downloader/modelscope/info"
         case .modelDownloaderMSDownload:    return "/api/v2/xpack/model/downloader/modelscope/download"
-        case .kvmEnvironment:        return "/api/v2/xpack/vms/environment"
-        case .kvmSearch:             return "/api/v2/xpack/vms/search"
-        case .kvmCreate:             return "/api/v2/xpack/vms"
-        case .kvmUpdate:             return "/api/v2/xpack/vms/update"
-        case .kvmRename:             return "/api/v2/xpack/vms/rename"
-        case .kvmDelete:             return "/api/v2/xpack/vms/del"
-        case .kvmOperate:            return "/api/v2/xpack/vms/operate"
-        case .kvmSync:               return "/api/v2/xpack/vms/sync"
-        case .kvmOrphansScan:        return "/api/v2/xpack/vms/orphans/scan"
-        case .kvmOrphansClean:       return "/api/v2/xpack/vms/orphans/clean"
-        case .kvmStats:              return "/api/v2/xpack/vms/stats"
-        case .kvmHealthCheck:        return "/api/v2/xpack/vms/health/check"
-        case .kvmConsole:            return "/api/v2/xpack/vms/console"
-        case .kvmSnapshotCreate:     return "/api/v2/xpack/vms/snapshots"
-        case .kvmSnapshotList:       return "/api/v2/xpack/vms/snapshots/list"
-        case .kvmSnapshotRecover:    return "/api/v2/xpack/vms/snapshots/recover"
-        case .kvmInfo:               return "/api/v2/xpack/vms/info"
-        case .kvmDiskResize:         return "/api/v2/xpack/vms/disks/resize"
-        case .kvmISOList:            return "/api/v2/xpack/vms/iso/list"
-        case .kvmISOCreate:          return "/api/v2/xpack/vms/iso"
-        case .kvmISOImportStart:     return "/api/v2/xpack/vms/iso/import/start"
-        case .kvmISOImportUpdate:    return "/api/v2/xpack/vms/iso/import/update"
-        case .kvmISOUpdate:          return "/api/v2/xpack/vms/iso/update"
-        case .kvmISODelete:          return "/api/v2/xpack/vms/iso/del"
-        case .kvmTemplateCreate:     return "/api/v2/xpack/vms/templates"
-        case .kvmTemplateList:       return "/api/v2/xpack/vms/templates/list"
-        case .kvmTemplateDelete:     return "/api/v2/xpack/vms/templates/del"
-        case .kvmNetworkList:        return "/api/v2/xpack/vms/networks/list"
-        case .kvmNetworkBridges:     return "/api/v2/xpack/vms/networks/bridges"
-        case .kvmNetworkInterfaces:  return "/api/v2/xpack/vms/networks/interfaces"
-        case .kvmNetworkCreate:      return "/api/v2/xpack/vms/networks"
-        case .kvmNetworkUpdate:      return "/api/v2/xpack/vms/networks/update"
-        case .kvmNetworkDelete:      return "/api/v2/xpack/vms/networks/del"
-        case .kvmStorageList:        return "/api/v2/xpack/vms/storages/list"
-        case .kvmStorageCreate:      return "/api/v2/xpack/vms/storages"
-        case .kvmStorageUpdate:      return "/api/v2/xpack/vms/storages/update"
-        case .kvmStorageDelete:      return "/api/v2/xpack/vms/storages/del"
+        case .kvmEnvironment:        return "/api/v2/vms/environment"
+        case .kvmEnvironmentEnable:  return "/api/v2/vms/environment/enable"
+        case .kvmSearch:             return "/api/v2/vms/search"
+        case .kvmCreate:             return "/api/v2/vms"
+        case .kvmUpdate:             return "/api/v2/vms/update"
+        case .kvmRename:             return "/api/v2/vms/rename"
+        case .kvmDelete:             return "/api/v2/vms/del"
+        case .kvmOperate:            return "/api/v2/vms/operate"
+        case .kvmSync:               return "/api/v2/vms/sync"
+        case .kvmOrphansScan:        return "/api/v2/vms/orphans/scan"
+        case .kvmOrphansClean:       return "/api/v2/vms/orphans/clean"
+        case .kvmStats:              return "/api/v2/vms/stats"
+        case .kvmHealthCheck:        return "/api/v2/vms/health/check"
+        case .kvmConsole:            return "/api/v2/vms/console"
+        case .kvmSnapshotCreate:     return "/api/v2/vms/snapshots"
+        case .kvmSnapshotList:       return "/api/v2/vms/snapshots/list"
+        case .kvmSnapshotRecover:    return "/api/v2/vms/snapshots/recover"
+        case .kvmInfo:               return "/api/v2/vms/info"
+        case .kvmDiskResize:         return "/api/v2/vms/disks/resize"
+        case .kvmISOList:            return "/api/v2/vms/iso/list"
+        case .kvmISOCreate:          return "/api/v2/vms/iso"
+        case .kvmISOImportStart:     return "/api/v2/vms/iso/import/start"
+        case .kvmISOImportUpdate:    return "/api/v2/vms/iso/import/update"
+        case .kvmISOUpdate:          return "/api/v2/vms/iso/update"
+        case .kvmISODelete:          return "/api/v2/vms/iso/del"
+        case .kvmTemplateCreate:     return "/api/v2/vms/templates"
+        case .kvmTemplateList:       return "/api/v2/vms/templates/list"
+        case .kvmTemplateDelete:     return "/api/v2/vms/templates/del"
+        case .kvmNetworkList:        return "/api/v2/vms/networks/list"
+        case .kvmNetworkBridges:     return "/api/v2/vms/networks/bridges"
+        case .kvmNetworkInterfaces:  return "/api/v2/vms/networks/interfaces"
+        case .kvmNetworkCreate:      return "/api/v2/vms/networks"
+        case .kvmNetworkUpdate:      return "/api/v2/vms/networks/update"
+        case .kvmNetworkDelete:      return "/api/v2/vms/networks/del"
+        case .kvmStorageList:        return "/api/v2/vms/storages/list"
+        case .kvmStorageCreate:      return "/api/v2/vms/storages"
+        case .kvmStorageUpdate:      return "/api/v2/vms/storages/update"
+        case .kvmStorageDelete:      return "/api/v2/vms/storages/del"
         }
     }
 

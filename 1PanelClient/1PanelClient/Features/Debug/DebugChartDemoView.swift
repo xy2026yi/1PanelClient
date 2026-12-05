@@ -199,14 +199,14 @@ struct DebugChartDemoView: View {
                             styles: ["读取": .blue, "写入": .orange], unit: "MB/s")
                 domainComparisonSection
             }
-            .navigationTitle("图表 Debug 示例")
+            .navigationTitle(Text(verbatim: "图表 Debug 示例"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(vm.isPaused ? "继续" : "暂停") { vm.isPaused.toggle() }
                 }
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("从 2 点重播") { vm.replayFromScratch() }
+                    Button("从 2 点重播" as String) { vm.replayFromScratch() }
                 }
             }
             .onChange(of: scenePhase) { _, phase in isSceneActive = phase == .active }
@@ -226,7 +226,7 @@ struct DebugChartDemoView: View {
 
     private var introSection: some View {
         Section {
-                Text("按 logs/分析.md 复现 fl_chart 的坐标域思路：点索引作 x、固定 12 位窗口（右端 n-1 防右侧空白）、10 条等距虚线、5 个时间标签正对采样位居中（0/3/6/9/11）、CPU/内存固定 y 0...100、网络/IO 动态 y、直线不平滑；点按/滑动图表可查看数值；1s 采样模拟。")
+                Text(verbatim: "按 logs/分析.md 复现 fl_chart 的坐标域思路：点索引作 x、固定 12 位窗口（右端 n-1 防右侧空白）、10 条等距虚线、5 个时间标签正对采样位居中（0/3/6/9/11）、CPU/内存固定 y 0...100、网络/IO 动态 y、直线不平滑；点按/滑动图表可查看数值；1s 采样模拟。")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -253,16 +253,16 @@ struct DebugChartDemoView: View {
 
     /// 要点 2 的直观对比：同一份数据，x 域右端分别取 n-1（正确）与 n（右侧空白）
     private var domainComparisonSection: some View {
-        Section("x 域右端对比：n-1 vs n") {
+        Section("x 域右端对比：n-1 vs n" as String) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("正确：domain 0…n-1，末点贴右缘")
+                Text(verbatim: "正确：domain 0…n-1，末点贴右缘")
                     .font(.caption).foregroundStyle(.secondary)
                 DemoLineChart(samples: vm.cpuSamples, styles: ["CPU": .blue], unit: "%",
                               xDomainUpperOffset: 0, height: 90)
             }
             .listRowSeparator(.hidden)
             VStack(alignment: .leading, spacing: 4) {
-                Text("错误：domain 0…n（末点悬空，右侧一段空白）")
+                Text(verbatim: "错误：domain 0…n（末点悬空，右侧一段空白）")
                     .font(.caption).foregroundStyle(.secondary)
                 DemoLineChart(samples: vm.cpuSamples, styles: ["CPU": .red], unit: "%",
                               xDomainUpperOffset: 1, height: 90)
@@ -384,7 +384,7 @@ struct DemoLineChart: View {
 
     var body: some View {
         if count == 0 {
-            Text("暂无数据")
+            Text(verbatim: "暂无数据")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity)
@@ -585,7 +585,7 @@ struct DemoLineChart: View {
                         Circle()
                             .fill(color(for: series.kind))
                             .frame(width: 6, height: 6)
-                        Text("\(series.kind) \(String(format: "%.\(valueDecimals)f%@", v, unit))")
+                        Text(verbatim: "\(series.kind) \(String(format: "%.\(valueDecimals)f%@", v, unit))")
                             .monospacedDigit()
                             .lineLimit(1)
                     }

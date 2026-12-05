@@ -258,7 +258,7 @@ struct NodeManageView: View {
                     .font(.caption.monospacedDigit())
                     .frame(width: 52, alignment: .trailing)
             } else {
-                Text("—")
+                Text(L10n.t("—"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()

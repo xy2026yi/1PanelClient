@@ -688,28 +688,28 @@ struct FilePermissionSheet: View {
     private var permGrid: some View {
         Grid(horizontalSpacing: 12, verticalSpacing: 8) {
             GridRow {
-                Text("")
+                Text(L10n.t(""))
                 Text(L10n.t("读取")).font(.caption).foregroundStyle(.secondary)
                 Text(L10n.t("写入")).font(.caption).foregroundStyle(.secondary)
                 Text(L10n.t("可执行")).font(.caption).foregroundStyle(.secondary)
             }
             GridRow {
                 Text(L10n.t("所有者"))
-                Toggle("", isOn: $owner.read).labelsHidden()
-                Toggle("", isOn: $owner.write).labelsHidden()
-                Toggle("", isOn: $owner.execute).labelsHidden()
+                Toggle(L10n.t(""), isOn: $owner.read).labelsHidden()
+                Toggle(L10n.t(""), isOn: $owner.write).labelsHidden()
+                Toggle(L10n.t(""), isOn: $owner.execute).labelsHidden()
             }
             GridRow {
                 Text(L10n.t("用户组"))
-                Toggle("", isOn: $groupPerm.read).labelsHidden()
-                Toggle("", isOn: $groupPerm.write).labelsHidden()
-                Toggle("", isOn: $groupPerm.execute).labelsHidden()
+                Toggle(L10n.t(""), isOn: $groupPerm.read).labelsHidden()
+                Toggle(L10n.t(""), isOn: $groupPerm.write).labelsHidden()
+                Toggle(L10n.t(""), isOn: $groupPerm.execute).labelsHidden()
             }
             GridRow {
                 Text(L10n.t("公共"))
-                Toggle("", isOn: $other.read).labelsHidden()
-                Toggle("", isOn: $other.write).labelsHidden()
-                Toggle("", isOn: $other.execute).labelsHidden()
+                Toggle(L10n.t(""), isOn: $other.read).labelsHidden()
+                Toggle(L10n.t(""), isOn: $other.write).labelsHidden()
+                Toggle(L10n.t(""), isOn: $other.execute).labelsHidden()
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -935,9 +935,9 @@ struct FileWgetProgressView: View {
                                 ProgressView()
                             }
                             HStack {
-                                Text("\(Int(item.percent ?? 0))%")
+                                Text(verbatim: "\(Int(item.percent ?? 0))%")
                                 if let written = item.written, let total = item.total, total > 0 {
-                                    Text("\(fmt(Int64(written))) / \(fmt(Int64(total)))")
+                                    Text(verbatim: "\(fmt(Int64(written))) / \(fmt(Int64(total)))")
                                 }
                             }
                             .font(.caption)
@@ -1055,7 +1055,7 @@ struct FilePathBrowseRow: View {
             .buttonStyle(.borderless)
             .accessibilityLabel(fileExtensions == nil ? L10n.t("选择目录") : L10n.t("选择文件"))
         }) {
-            TextField("", text: $path)
+            TextField(L10n.t(""), text: $path)
                 .font(.dataMonospacedFootnote)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()

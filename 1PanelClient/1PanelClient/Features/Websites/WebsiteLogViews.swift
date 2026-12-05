@@ -68,7 +68,7 @@ struct WebsiteLogPage: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $selectedTab) {
+            Picker(L10n.t(""), selection: $selectedTab) {
                 Text(L10n.t("访问日志")).tag(WebsiteLogType.access)
                 Text(L10n.t("错误日志")).tag(WebsiteLogType.error)
             }

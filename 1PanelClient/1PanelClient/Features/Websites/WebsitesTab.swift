@@ -687,7 +687,7 @@ struct WebsiteRow: View {
                 HStack(spacing: 4) {
                     Text(website.typeDisplayName)
                     if let app = website.appName, !app.isEmpty {
-                        Text("[\(app)]")
+                        Text(verbatim: "[\(app)]")
                     }
                 }
                 .font(.caption)

@@ -135,7 +135,7 @@ struct RuntimePHPSettingsView: View {
             }
             .disabled(isSaving)
         } header: {
-            Text("php.ini")
+            Text(L10n.t("php.ini"))
         } footer: {
             Text(L10n.t("整组覆盖保存：未展示项沿用服务端默认值"))
         }

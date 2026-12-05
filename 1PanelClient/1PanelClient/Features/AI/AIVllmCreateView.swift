@@ -451,7 +451,7 @@ struct AIVllmCreateView: View {
                 } label: {
                     // plain 样式命中区只有文字部分，补全行矩形命中
                     HStack {
-                        Text("docker-compose.yml")
+                        Text(L10n.t("docker-compose.yml"))
                         Spacer()
                         Text(composeSummary)
                             .font(.subheadline)

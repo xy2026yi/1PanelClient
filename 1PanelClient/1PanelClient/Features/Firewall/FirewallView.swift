@@ -125,10 +125,10 @@ struct FirewallView: View {
         // 面板不支持时不显示分段条
         .safeAreaInset(edge: .top, spacing: 0) {
             if !vm.unsupportedPanel {
-                Picker("", selection: $segment) {
+                Picker(L10n.t(""), selection: $segment) {
                     Text(L10n.t("规则")).tag(0)
                     Text(L10n.t("转发")).tag(1)
-                    Text("Docker").tag(2)
+                    Text(L10n.t("Docker")).tag(2)
                     Text(L10n.t("设置")).tag(3)
                 }
                 .pickerStyle(.segmented)
@@ -665,7 +665,7 @@ struct FirewallView: View {
                             Text(vm.systemStatus?.backend?.uppercased() ?? "—")
                                 .font(.subheadline.bold())
                             if let v = vm.systemStatus?.version, !v.isEmpty {
-                                Text("v\(v)")
+                                Text(verbatim: "v\(v)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -762,7 +762,7 @@ struct FirewallView: View {
                             .font(.caption)
                             .foregroundStyle(Color.semanticWarning)
                     }
-                    Text("\(item.family.uppercased()) · \(scopeLabel) · \(familyStateText(item.operation))")
+                    Text(verbatim: "\(item.family.uppercased()) · \(scopeLabel) · \(familyStateText(item.operation))")
                         .font(.footnote)
                         .foregroundStyle(item.operation == "repair" ? Color.semanticWarning : .primary)
                     Spacer()

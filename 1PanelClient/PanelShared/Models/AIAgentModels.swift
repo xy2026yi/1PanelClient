@@ -785,6 +785,8 @@ nonisolated struct AIChannelDingtalk: Codable, Hashable {
 
 /// 飞书：{enabled, threadSession, replyMode, streaming, requireMention,
 /// groupPolicy, ..., bots[{appId, appSecret, dmPolicy}]}
+/// 面板 v2.5.1 起（OpenClaw ≥ 2026.10.7）为「内置托管」：update 必带 groupSessionScope，
+/// 旧插件配置（legacy）下保存被拒，需先走 switch 切换到内置
 nonisolated struct AIChannelFeishu: Codable, Hashable {
     var agentId: Int? = nil
     var enabled: Bool? = nil
@@ -793,6 +795,8 @@ nonisolated struct AIChannelFeishu: Codable, Hashable {
     var streaming: Bool? = nil
     /// 抓包为字符串 "true" / ""
     var requireMention: String? = nil
+    /// 群会话范围：group / group_sender / group_topic / group_topic_sender（内置托管必填）
+    var groupSessionScope: String? = nil
     var groupPolicy: String? = nil
     var groupAllowFrom: [String]? = nil
     var dmPolicy: String? = nil
@@ -800,6 +804,26 @@ nonisolated struct AIChannelFeishu: Codable, Hashable {
     var connectionMode: String? = nil
     var bots: [AIChannelFeishuBotItem]? = nil
     var installed: Bool? = nil
+    /// 以下为 v2.5.1 get 回传的只读标记（update 时置 nil 不回传）
+    /// 内置托管：插件随 OpenClaw 镜像分发，不再走插件安装 / 升级
+    var builtinManaged: Bool? = nil
+    /// 当前镜像是否自带内置飞书（false 时需先更换镜像）
+    var builtinAvailable: Bool? = nil
+    /// 仍是旧版 openclaw-lark 插件配置
+    var legacy: Bool? = nil
+    /// 旧插件已配置过凭据（切换前需确认会话范围 / 流式 / @ 设置）
+    var legacyConfigured: Bool? = nil
+}
+
+/// POST /ai/agents/channel/feishu/switch（AgentFeishuSwitchReq，面板 v2.5.1）：
+/// 旧版飞书插件切换到内置，后台任务执行（备份配置 → 替换 → 重启实例 → 连通性验证）
+nonisolated struct AIAgentFeishuSwitchRequest: Encodable {
+    let agentId: Int
+    let taskID: String
+    let streaming: Bool
+    let groupSessionScope: String
+    /// "true" / "false"（内置切换不接受 "open"）
+    let requireMention: String
 }
 
 /// Telegram：{enabled, dmPolicy, requireMention, groupPolicy, proxy,

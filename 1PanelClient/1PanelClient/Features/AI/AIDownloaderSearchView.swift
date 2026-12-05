@@ -82,7 +82,7 @@ struct AIDownloaderSearchView: View {
                 .disabled(!canManualDownload)
                 .accessibilityLabel(L10n.t("下载"))
             }) {
-                TextField("", text: $manualRepoID)
+                TextField(L10n.t(""), text: $manualRepoID)
                     .font(.dataMonospacedBody)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -129,7 +129,7 @@ struct AIDownloaderSearchView: View {
                 .disabled(isLoading)
                 .accessibilityLabel(L10n.t("搜索"))
             }) {
-                TextField("", text: $query)
+                TextField(L10n.t(""), text: $query)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .onSubmit { Task { await search(reset: true) } }

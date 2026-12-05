@@ -375,7 +375,7 @@ struct AIAgentSkillsView: View {
             // Hermes 网页端无此开关（核对移除）。
             // 行级防抖：操作中的行禁用，防止并发 update + 交错 reload 导致开关回跳
             if !isHermes {
-                Toggle("", isOn: Binding(
+                Toggle(L10n.t(""), isOn: Binding(
                     get: { skill.disabled != true },
                     set: { on in
                         Task { await setSkillEnabled(skill, enabled: on) }

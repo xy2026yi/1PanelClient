@@ -306,7 +306,7 @@ struct AIAgentDingtalkChannelView: View {
                     }
                     Spacer()
                     // Bot 状态开关：默认 Bot 镜像顶层开关，其余行内即时提交
-                    Toggle("", isOn: botEnabledBinding(bot))
+                    Toggle(L10n.t(""), isOn: botEnabledBinding(bot))
                         .labelsHidden()
                         .disabled(isSaving)
                         .accessibilityLabel(L10n.t("启用"))

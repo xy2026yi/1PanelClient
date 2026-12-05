@@ -59,7 +59,7 @@ struct EllipsisMenuPopup: View {
                 .ignoresSafeArea()
                 .onTapGesture(perform: onDismiss)
                 .background {
-                    Button("") { onDismiss() }
+                    Button(L10n.t("")) { onDismiss() }
                         .keyboardShortcut(.cancelAction)
                         .opacity(0)
                         .frame(width: 0, height: 0)

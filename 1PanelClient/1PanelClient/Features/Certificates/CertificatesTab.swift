@@ -198,7 +198,7 @@ struct CertificateRow: View {
                     Text(cert.displayOrganization)
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Text("·")
+                    Text(L10n.t("·"))
                         .foregroundStyle(.secondary)
                     Text(cert.statusDisplay)
                         .font(.caption)
@@ -309,7 +309,7 @@ struct CertificateDetailView: View {
         }
         // 分段条全宽固定顶部（KVM/运行环境同款）：嵌 List Section 行内会被 inset 压窄压矮
         .safeAreaInset(edge: .top, spacing: 0) {
-            Picker("", selection: $tab) {
+            Picker(L10n.t(""), selection: $tab) {
                 ForEach(visibleTabs) { t in
                     Text(L10n.t(t.rawValue)).tag(t)
                 }

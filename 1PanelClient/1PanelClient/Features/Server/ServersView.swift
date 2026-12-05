@@ -354,7 +354,7 @@ private struct ServerRow: View {
                         .lineLimit(1)
                 }
                 if server.isPlainHTTP {
-                    Label("HTTP", systemImage: "lock.open")
+                    Label(L10n.t("HTTP"), systemImage: "lock.open")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.orange)
                 }

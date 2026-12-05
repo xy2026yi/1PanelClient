@@ -106,7 +106,7 @@ struct KVMTemplateListView: View {
                     }
                     if let size = template.size, size > 0 {
                         let parts = MetricFormat.byteParts(size)
-                        Text("\(parts.value) \(parts.unit)")
+                        Text(verbatim: "\(parts.value) \(parts.unit)")
                     }
                 }
                 .font(.caption2)

@@ -150,7 +150,7 @@ struct AIAgentRolesView: View {
                 HStack {
                     Image(systemName: "link")
                         .foregroundStyle(.teal)
-                    Text("\(binding.channel ?? "-"):\(binding.accountId ?? "-")")
+                    Text(verbatim: "\(binding.channel ?? "-"):\(binding.accountId ?? "-")")
                         .font(.dataMonospaced)
                     Spacer()
                 }
@@ -380,7 +380,7 @@ private struct AIAgentRoleCreateSheet: View {
             Section {
                 ForEach(Array(bindings.enumerated()), id: \.offset) { idx, binding in
                     HStack {
-                        Text("\(binding.channel ?? "-"):\(binding.accountId ?? "-")")
+                        Text(verbatim: "\(binding.channel ?? "-"):\(binding.accountId ?? "-")")
                             .font(.dataMonospaced)
                         Spacer()
                         Button {

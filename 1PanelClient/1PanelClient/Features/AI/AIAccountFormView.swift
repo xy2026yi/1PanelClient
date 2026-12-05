@@ -209,12 +209,12 @@ struct AIAccountFormView: View {
                 .accessibilityLabel(L10n.t("显示密钥"))
             }) {
                 if showApiKey {
-                    TextField("", text: $apiKey)
+                    TextField(L10n.t(""), text: $apiKey)
                         .font(.dataMonospacedBody)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 } else {
-                    SecureField("", text: $apiKey)
+                    SecureField(L10n.t(""), text: $apiKey)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }

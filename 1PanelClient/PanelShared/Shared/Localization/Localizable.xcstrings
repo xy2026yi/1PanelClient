@@ -67,6 +67,17 @@
         }
       }
     },
+    "%@ · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
     "%@ · %ld 行" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -133,6 +144,28 @@
         }
       }
     },
+    "%@ 执行计划任务" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run Scheduled Task (%@)"
+          }
+        }
+      }
+    },
+    "%@ 服务器状态" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Server Status"
+          }
+        }
+      }
+    },
     "%@ 等 %ld 项" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -140,6 +173,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ and %ld more"
+          }
+        }
+      }
+    },
+    "%@ 重启容器" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart Containers (%@)"
           }
         }
       }
@@ -327,6 +371,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%ld schedules failed to preview"
+          }
+        }
+      }
+    },
+    "%ld 个地址" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%ld URLs"
           }
         }
       }
@@ -706,7 +761,7 @@
       }
     },
     "*" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -717,6 +772,7 @@
       }
     },
     "-" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -727,7 +783,7 @@
       }
     },
     ".." : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -738,7 +794,7 @@
       }
     },
     "/home/user/privkey.pem" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -749,7 +805,7 @@
       }
     },
     "/var/log/auth.log" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -771,6 +827,7 @@
       }
     },
     "100" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -781,6 +838,7 @@
       }
     },
     "1000" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -813,6 +871,7 @@
       }
     },
     "1Panel" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -823,6 +882,7 @@
       }
     },
     "1Panel Client" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -833,7 +893,7 @@
       }
     },
     "1Panel Server" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -888,6 +948,7 @@
       }
     },
     "200" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -920,7 +981,7 @@
       }
     },
     "30" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -986,6 +1047,7 @@
       }
     },
     "500" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1035,6 +1097,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "7 d"
+          }
+        }
+      }
+    },
+    "80 或 8000-8099" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "80 or 8000-8099"
+          }
+        }
+      }
+    },
+    "80 或 8000-8100" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "80 or 8000-8100"
           }
         }
       }
@@ -1161,6 +1245,7 @@
       }
     },
     "Body" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1248,6 +1333,7 @@
       }
     },
     "CDN" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1319,6 +1405,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Send window for resource alerts: CPU / memory / disk / load, login anomalies, etc."
+          }
+        }
+      }
+    },
+    "CPU 与 GPU 共用，显示整机内存使用情况，不代表 GPU 独占用量。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared between CPU and GPU; shows whole-system memory usage, not GPU-exclusive usage."
           }
         }
       }
@@ -1489,7 +1586,7 @@
       }
     },
     "Container" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1654,7 +1751,7 @@
       }
     },
     "Discord" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1665,6 +1762,7 @@
       }
     },
     "Docker" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1681,6 +1779,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Docker Hub is a built-in repository; this action is not supported"
+          }
+        }
+      }
+    },
+    "Docker NVIDIA GPU 配置" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Docker NVIDIA GPU configuration"
           }
         }
       }
@@ -1714,6 +1823,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Docker is not installed or failed to load"
+          }
+        }
+      }
+    },
+    "Docker 的 NVIDIA 运行时配置有误，请检查 daemon.json 中的 runtimes.nvidia.path。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The NVIDIA runtime configuration in Docker is invalid. Check runtimes.nvidia.path in daemon.json."
+          }
+        }
+      }
+    },
+    "Docker 默认配置文件中未检测到 runtimes.nvidia，请根据文档完成配置。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No runtimes.nvidia entry was detected in the default Docker configuration file. Complete the configuration using the documentation."
           }
         }
       }
@@ -1752,7 +1883,7 @@
       }
     },
     "FTP" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1796,7 +1927,7 @@
       }
     },
     "Fail2ban" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1862,7 +1993,7 @@
       }
     },
     "GitHub" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1873,7 +2004,7 @@
       }
     },
     "HSTS" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2016,7 +2147,7 @@
       }
     },
     "HTTP/3 (QUIC)" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2115,6 +2246,7 @@
       }
     },
     "Headers" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2345,7 +2477,7 @@
       }
     },
     "IPv4" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2389,7 +2521,7 @@
       }
     },
     "IPv6" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2465,24 +2597,13 @@
         }
       }
     },
-    "KV 缓存使用率" : {
+    "KVM 虚拟机 / 镜像 / 模版 / 网络 / 存储池" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KV Cache Usage"
-          }
-        }
-      }
-    },
-    "KVM 虚拟机 / 镜像 / 模版 / 网络 / 存储池（专业版）" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "KVM virtual machines / ISO images / templates / networks / storage pools (Pro)"
+            "value" : "KVM virtual machines / ISO images / templates / networks / storage pools"
           }
         }
       }
@@ -2575,6 +2696,28 @@
         }
       }
     },
+    "NVIDIA Container Toolkit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NVIDIA Container Toolkit"
+          }
+        }
+      }
+    },
+    "NVIDIA 驱动" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NVIDIA Driver"
+          }
+        }
+      }
+    },
     "NameCheap 凭证" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2598,6 +2741,7 @@
       }
     },
     "New" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2607,8 +2751,19 @@
         }
       }
     },
+    "Node.js" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Node.js"
+          }
+        }
+      }
+    },
     "Ollama" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2663,7 +2818,7 @@
       }
     },
     "PHP" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2729,7 +2884,7 @@
       }
     },
     "QQ" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2971,6 +3126,7 @@
       }
     },
     "SWAP" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2981,7 +3137,7 @@
       }
     },
     "Scheduled Task" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3102,7 +3258,7 @@
       }
     },
     "TLSv1.2" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3113,7 +3269,7 @@
       }
     },
     "TLSv1.3" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3124,7 +3280,7 @@
       }
     },
     "TTY" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3146,7 +3302,7 @@
       }
     },
     "Telegram" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3157,6 +3313,7 @@
       }
     },
     "Token" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3188,18 +3345,8 @@
         }
       }
     },
-    "Token 间延迟" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inter-token Latency"
-          }
-        }
-      }
-    },
     "URL" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3243,6 +3390,7 @@
       }
     },
     "User-Agent" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3330,7 +3478,7 @@
       }
     },
     "Website" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3362,7 +3510,30 @@
         }
       }
     },
+    "XTOM 镜像站(全球)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "XTOM Mirror (Global)"
+          }
+        }
+      }
+    },
+    "XTOM 镜像站(香港)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "XTOM Mirror (HK)"
+          }
+        }
+      }
+    },
     "docker-compose" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3373,6 +3544,7 @@
       }
     },
     "docker-compose.yml" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3383,7 +3555,7 @@
       }
     },
     "experimental" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3394,6 +3566,7 @@
       }
     },
     "ext4" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3404,7 +3577,7 @@
       }
     },
     "file.txt" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3415,7 +3588,7 @@
       }
     },
     "folder_name" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3426,7 +3599,7 @@
       }
     },
     "gzip" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3448,7 +3621,7 @@
       }
     },
     "ip6tables" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3459,12 +3632,34 @@
       }
     },
     "iptables" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "iptables"
+          }
+        }
+      }
+    },
+    "libvirt 服务已启用，但依赖检查仍未通过，请查看各项状态。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The libvirt service has been started, but the dependency check still fails. Review each item above."
+          }
+        }
+      }
+    },
+    "libvirt 服务已安装但未运行，可一键启用后重新检测；其余未启用的依赖项需到面板网页端处理。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The libvirt service is installed but not running. Start it with one tap, then recheck; any other missing dependencies must be set up in the panel web UI."
           }
         }
       }
@@ -3481,7 +3676,7 @@
       }
     },
     "nginx.conf" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3502,6 +3697,17 @@
         }
       }
     },
+    "php.ini" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "php.ini"
+          }
+        }
+      }
+    },
     "root 用户" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3514,7 +3720,7 @@
       }
     },
     "sshd_config" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3525,7 +3731,7 @@
       }
     },
     "unix:///var/run/docker.sock" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3536,7 +3742,7 @@
       }
     },
     "vLLM" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3547,6 +3753,7 @@
       }
     },
     "xfs" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3557,6 +3764,7 @@
       }
     },
     "·" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3578,6 +3786,7 @@
       }
     },
     "—" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3587,7 +3796,19 @@
         }
       }
     },
+    "•" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "•"
+          }
+        }
+      }
+    },
     "••••••••" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3598,6 +3819,7 @@
       }
     },
     "…" : {
+      "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3702,17 +3924,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "One registry address (host:port) per line; submitted as a comma-separated list"
-          }
-        }
-      }
-    },
-    "一行一个地址，任务执行时将依次访问" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One URL per line; each will be visited in order when the job runs"
           }
         }
       }
@@ -4377,17 +4588,6 @@
         }
       }
     },
-    "不可用" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unavailable"
-          }
-        }
-      }
-    },
     "不安全" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4494,6 +4694,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No Table Lock"
+          }
+        }
+      }
+    },
+    "与后端建立连接的超时时间" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeout for establishing a connection to the backend"
           }
         }
       }
@@ -4659,6 +4870,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mainland China"
+          }
+        }
+      }
+    },
+    "中科大" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "USTC"
           }
         }
       }
@@ -5132,17 +5354,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Initialize Only"
-          }
-        }
-      }
-    },
-    "仅删除该实例的历史监控数据，不影响实例运行。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only deletes this instance's historical monitoring data; the instance keeps running."
           }
         }
       }
@@ -5759,6 +5970,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Task received, processing..."
+          }
+        }
+      }
+    },
+    "任务执行时将依次访问每个地址，可分别为其指定 User-Agent 请求头" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each URL is visited in turn when the task runs; a separate User-Agent header can be set for each one"
+          }
+        }
+      }
+    },
+    "任务执行时将依次访问每个地址；User-Agent 为该地址的请求头，留空则不带" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each URL is visited in turn when the task runs; User-Agent is the request header for that URL and is omitted when left empty"
           }
         }
       }
@@ -8007,6 +8240,17 @@
         }
       }
     },
+    "内置飞书插件" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in Feishu"
+          }
+        }
+      }
+    },
     "内部网络" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8300,6 +8544,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch to Search to download models from HuggingFace / ModelScope"
+          }
+        }
+      }
+    },
+    "切换到内置插件" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to built-in plugin"
+          }
+        }
+      }
+    },
+    "切换前请明确选择是否需要 @。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose explicitly whether a mention is required before switching."
+          }
+        }
+      }
+    },
+    "切换失败时将尝试恢复网关，但飞书保持停用，不会重新启用旧插件。原配置备份会保留。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If switching fails, recovery will attempt to restore the Gateway with Feishu disabled. The legacy plugin will not be re-enabled. The original config backup is retained."
           }
         }
       }
@@ -9393,6 +9670,17 @@
         }
       }
     },
+    "删除地址" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete URL"
+          }
+        }
+      }
+    },
     "删除域名" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -10104,17 +10392,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Request Path"
-          }
-        }
-      }
-    },
-    "前缀缓存命中率" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prefix Cache Hit Rate"
           }
         }
       }
@@ -11769,6 +12046,17 @@
         }
       }
     },
+    "可监控" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitoring available"
+          }
+        }
+      }
+    },
     "可设置范围 %@，留空保持不变。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12198,6 +12486,17 @@
         }
       }
     },
+    "向后端发送请求的超时时间" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeout for sending a request to the backend"
+          }
+        }
+      }
+    },
     "向操作系统申请的内存大小" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12407,6 +12706,17 @@
         }
       }
     },
+    "启用 libvirt 服务" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start libvirt Service"
+          }
+        }
+      }
+    },
     "启用任务" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12469,6 +12779,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enable Recycle Bin"
+          }
+        }
+      }
+    },
+    "启用失败：%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to enable: %@"
           }
         }
       }
@@ -13239,6 +13560,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Address"
+          }
+        }
+      }
+    },
+    "地址 %ld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "URL %ld"
           }
         }
       }
@@ -14651,28 +14983,6 @@
         }
       }
     },
-    "完成原因 · %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finish reason · %@"
-          }
-        }
-      }
-    },
-    "完成请求数" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completed Requests"
-          }
-        }
-      }
-    },
     "官方" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14728,17 +15038,6 @@
         }
       }
     },
-    "实时指标" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Live Metrics"
-          }
-        }
-      }
-    },
     "客户端 ID" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14790,6 +15089,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Containers"
+          }
+        }
+      }
+    },
+    "容器 GPU 支持" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Container GPU support"
           }
         }
       }
@@ -14999,6 +15309,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Capacity"
+          }
+        }
+      }
+    },
+    "宿主机 GPU" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Host GPU"
+          }
+        }
+      }
+    },
+    "宿主机 GPU 监控不受此问题影响。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Host GPU monitoring is unaffected by this issue."
           }
         }
       }
@@ -15263,6 +15595,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wrong key or corrupted backup file"
+          }
+        }
+      }
+    },
+    "对 %@ 进行 %@ 操作" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perform %2$@ on %1$@"
           }
         }
       }
@@ -15696,6 +16039,17 @@
         }
       }
     },
+    "将切换到内置飞书并重启实例，短暂中断所有渠道。旧插件独有工具不再可用；流式回复和话题行为按所选设置执行，部分聊天可能产生新会话。凭据、绑定和配对存储会保留。是否继续？" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch to bundled Feishu and restart this instance? All channels will be briefly interrupted. Legacy-only tools become unavailable; streaming and topic behavior follow your choices, and some chats may start new sessions. Credentials, bindings and pairing storage are retained."
+          }
+        }
+      }
+    },
     "将创建新的接口密钥" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15850,17 +16204,6 @@
         }
       }
     },
-    "将删除实例「%@」的全部历史监控数据，该操作无法回滚，是否继续？" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This will delete all historical monitoring data of instance \"%@\". This cannot be undone. Continue?"
-          }
-        }
-      }
-    },
     "将删除所有构建产生的缓存，该操作无法回滚，是否继续？" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -16011,6 +16354,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reverse-proxy domains to a target address"
+          }
+        }
+      }
+    },
+    "将备份配置、禁用未配置的旧飞书插件并重启当前实例，短暂中断所有渠道。插件文件将保留。是否继续？" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back up the config, disable the unconfigured legacy Feishu plugin and restart this instance? All channels will be briefly interrupted. Plugin files are retained."
           }
         }
       }
@@ -16440,6 +16794,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hour(s)"
+          }
+        }
+      }
+    },
+    "尚未完成 Docker 的 NVIDIA GPU 配置。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Docker NVIDIA GPU configuration is incomplete."
           }
         }
       }
@@ -17192,6 +17557,17 @@
         }
       }
     },
+    "已就绪" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
+          }
+        }
+      }
+    },
     "已崩溃" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17731,6 +18107,17 @@
         }
       }
     },
+    "已达数量上限，当前版本最多可创建 %ld 台虚拟机" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit reached: this edition allows up to %ld virtual machines"
+          }
+        }
+      }
+    },
     "已过期" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17951,17 +18338,6 @@
         }
       }
     },
-    "平均" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mean"
-          }
-        }
-      }
-    },
     "平均使用率超过" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17969,28 +18345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "average usage above"
-          }
-        }
-      }
-    },
-    "平均值" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average"
-          }
-        }
-      }
-    },
-    "平均生成 Token" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avg. Generation Tokens"
           }
         }
       }
@@ -18255,17 +18609,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apps Page"
-          }
-        }
-      }
-    },
-    "延迟分析" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Latency"
           }
         }
       }
@@ -18831,6 +19174,17 @@
         }
       }
     },
+    "当前版本最多可创建 %ld 台虚拟机" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This edition allows up to %ld virtual machines"
+          }
+        }
+      }
+    },
     "当前环境不支持动态模块，构建将全量重建镜像并重启容器" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -18893,6 +19247,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Current node switched to %@; connection closed. Please reopen this page."
+          }
+        }
+      }
+    },
+    "当前节点未检测到支持的 GPU/NPU/XPU 设备。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No supported GPU/NPU/XPU devices were detected on the current node."
           }
         }
       }
@@ -18974,6 +19339,17 @@
         }
       }
     },
+    "待配置" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configuration required"
+          }
+        }
+      }
+    },
     "微信" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19036,6 +19412,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Test must pass before saving"
+          }
+        }
+      }
+    },
+    "快捷操作" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick Actions"
           }
         }
       }
@@ -20800,6 +21187,28 @@
         }
       }
     },
+    "按群话题和发送者隔离" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separate by group topic and sender"
+          }
+        }
+      }
+    },
+    "按群话题隔离" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separate by group topic"
+          }
+        }
+      }
+    },
     "按需" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -20950,17 +21359,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Collation"
-          }
-        }
-      }
-    },
-    "排队时间" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Queue Time"
           }
         }
       }
@@ -21174,17 +21572,6 @@
         }
       }
     },
-    "提示吞吐" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prompt Throughput"
-          }
-        }
-      }
-    },
     "提示：title=告警标题，message=告警内容，type=告警类型，nodeName=节点名称，timestamp=发生时间" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21214,6 +21601,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plugin Market"
+          }
+        }
+      }
+    },
+    "插件随 OpenClaw 镜像一起更新。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This plugin is updated with the OpenClaw image."
           }
         }
       }
@@ -22736,6 +23134,50 @@
         }
       }
     },
+    "无法检测 Docker 的 NVIDIA GPU 配置，请查看失败原因。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not check the Docker NVIDIA GPU configuration. Review the failure details."
+          }
+        }
+      }
+    },
+    "无法检测 NVIDIA Container Toolkit，请查看失败原因。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not check NVIDIA Container Toolkit. Review the failure details."
+          }
+        }
+      }
+    },
+    "无法确认设备状态，请查看检测详情后重新检测。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not confirm device status. Review the check details and try again."
+          }
+        }
+      }
+    },
+    "无法确认设备驱动状态，请检查 %@。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not confirm the device driver status. Check %@."
+          }
+        }
+      }
+    },
     "无法获取服务器信息，请检查 API Key 和网络" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22758,13 +23200,13 @@
         }
       }
     },
-    "无法读取 vLLM /metrics：实例未运行、无 GPU 或首次采样无前值可算速率。" : {
+    "无法读取 Docker 配置文件，请查看检测详情。" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cannot read vLLM /metrics: the instance is not running, no GPU is present, or the first sample has no baseline to compute rates."
+            "value" : "Could not read the Docker configuration file. Review the check details."
           }
         }
       }
@@ -22842,6 +23284,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not reach \"%@\" — check the host status and credentials"
+          }
+        }
+      }
+    },
+    "无法通过 %@ 读取设备信息，请检查驱动状态。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read device information using %@. Check the driver status."
           }
         }
       }
@@ -22963,6 +23416,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date"
+          }
+        }
+      }
+    },
+    "旧插件已停止维护。切换前请确认下方的会话隔离、流式回复和 @ 设置。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The legacy plugin is no longer maintained. Review the session, streaming and mention settings below before switching."
           }
         }
       }
@@ -23117,6 +23581,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "VRAM Usage"
+          }
+        }
+      }
+    },
+    "显存总计" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total VRAM"
           }
         }
       }
@@ -24144,17 +24619,6 @@
         }
       }
     },
-    "暂无监控记录：需实例运行且面板已开启 vLLM 监控采集。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No monitoring records yet: the instance must be running and vLLM monitoring must be enabled in the panel."
-          }
-        }
-      }
-    },
     "暂无系统日志" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24573,6 +25037,17 @@
         }
       }
     },
+    "更新于 %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Updated %@"
+          }
+        }
+      }
+    },
     "更新仓库失败：%@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24822,17 +25297,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Max File Uploads"
-          }
-        }
-      }
-    },
-    "最大值" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maximum"
           }
         }
       }
@@ -25189,6 +25653,17 @@
         }
       }
     },
+    "服务器状态" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server Status"
+          }
+        }
+      }
+    },
     "服务器磁盘" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25475,6 +25950,17 @@
         }
       }
     },
+    "未就绪" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not ready"
+          }
+        }
+      }
+    },
     "未手动停止则重启" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25596,6 +26082,28 @@
         }
       }
     },
+    "未检测到" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not detected"
+          }
+        }
+      }
+    },
+    "未检测到 %@ 驱动，请安装或检查驱动（检测工具：%@）。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The %@ driver was not detected. Install or check the driver (detection tool: %@)."
+          }
+        }
+      }
+    },
     "未检测到 Docker 或守护链不可用；安装 Docker 后下拉刷新。" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -25614,6 +26122,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No GPU detected"
+          }
+        }
+      }
+    },
+    "未检测到 NVIDIA Container Toolkit，容器使用 NVIDIA GPU 前需完成安装与配置。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NVIDIA Container Toolkit was not detected. Install and configure it before using NVIDIA GPUs in containers."
           }
         }
       }
@@ -26487,6 +27006,17 @@
         }
       }
     },
+    "检查 %@ 的状态" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the status of %@"
+          }
+        }
+      }
+    },
     "检查更新" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -26608,6 +27138,17 @@
         }
       }
     },
+    "检测失败" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check failed"
+          }
+        }
+      }
+    },
     "检测强度" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -26615,6 +27156,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detection Level"
+          }
+        }
+      }
+    },
+    "检测时间：%@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked at: %@"
           }
         }
       }
@@ -28016,6 +28568,17 @@
         }
       }
     },
+    "清华大学" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tsinghua"
+          }
+        }
+      }
+    },
     "清屏" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -29237,6 +29800,17 @@
         }
       }
     },
+    "状态未知" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status unknown"
+          }
+        }
+      }
+    },
     "状态码" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -29314,6 +29888,17 @@
         }
       }
     },
+    "环境检查" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environment checks"
+          }
+        }
+      }
+    },
     "环境检查失败：%@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -29321,17 +29906,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Environment check failed: %@"
-          }
-        }
-      }
-    },
-    "生成吞吐" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Generation Throughput"
           }
         }
       }
@@ -29497,6 +30071,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fetch the API key automatically with the panel account and password — no need to copy it from the web UI. You can also paste an existing API Key directly."
+          }
+        }
+      }
+    },
+    "由 %@ 设置，请在该文件中修改" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set in %@; edit it in that file"
           }
         }
       }
@@ -29937,17 +30522,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monitor"
-          }
-        }
-      }
-    },
-    "监控 · %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monitor · %@"
           }
         }
       }
@@ -31349,6 +31923,17 @@
         }
       }
     },
+    "禁用旧插件并恢复启动" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disable legacy plugin and recover startup"
+          }
+        }
+      }
+    },
     "禁用时间" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31657,6 +32242,17 @@
         }
       }
     },
+    "立即执行 %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run %@ now"
+          }
+        }
+      }
+    },
     "立即扫描" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -31675,17 +32271,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restart Now"
-          }
-        }
-      }
-    },
-    "端到端延迟" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End-to-end Latency"
           }
         }
       }
@@ -31899,13 +32484,13 @@
         }
       }
     },
-    "等待中请求" : {
+    "等待后端响应的超时时间" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waiting Requests"
+            "value" : "Timeout for waiting for a response from the backend"
           }
         }
       }
@@ -32159,6 +32744,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System Info"
+          }
+        }
+      }
+    },
+    "系统共享内存" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shared system memory"
           }
         }
       }
@@ -33351,6 +33947,17 @@
         }
       }
     },
+    "网易" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NetEase"
+          }
+        }
+      }
+    },
     "网格" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -33721,28 +34328,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Took %@"
-          }
-        }
-      }
-    },
-    "聚合方式" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggregation"
-          }
-        }
-      }
-    },
-    "聚合方式作用于历史曲线：采样点过多时服务端按时间桶合并，取桶内平均值或最大值。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggregation applies to history charts: when there are too many samples, the server merges them into time buckets using the average or maximum per bucket."
           }
         }
       }
@@ -34832,17 +35417,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Parsed: Drive ID and Refresh Token filled in"
-          }
-        }
-      }
-    },
-    "解码耗时" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Decode Time"
           }
         }
       }
@@ -36057,6 +36631,17 @@
         }
       }
     },
+    "请使用包含内置飞书插件的镜像。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use an image containing bundled Feishu."
+          }
+        }
+      }
+    },
     "请使用微信扫描二维码" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -36174,6 +36759,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install %@ before using this feature"
+          }
+        }
+      }
+    },
+    "请先安装或修复 NVIDIA Container Toolkit，再检查 Docker 配置。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install or repair NVIDIA Container Toolkit, then check the Docker configuration."
+          }
+        }
+      }
+    },
+    "请先安装或修复异常设备的驱动，驱动就绪后再继续检查容器环境。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install or repair the affected device driver before continuing with the container environment checks."
           }
         }
       }
@@ -36563,6 +37170,28 @@
         }
       }
     },
+    "请查看检测详情，确认环境状态后重新检测。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review the check details, verify the environment, and check again."
+          }
+        }
+      }
+    },
+    "请检查 Docker 的 NVIDIA 运行时配置，完成后重新检测。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the NVIDIA runtime configuration in Docker, then check again."
+          }
+        }
+      }
+    },
     "请求" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -36570,28 +37199,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Requests"
-          }
-        }
-      }
-    },
-    "请求分析" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requests"
-          }
-        }
-      }
-    },
-    "请求吞吐" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Request Throughput"
           }
         }
       }
@@ -36922,6 +37529,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read"
+          }
+        }
+      }
+    },
+    "读取 %@ 的概览" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the overview of %@"
           }
         }
       }
@@ -37443,6 +38061,17 @@
         }
       }
     },
+    "超时时间须为大于 0 的数字" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timeout must be a number greater than 0"
+          }
+        }
+      }
+    },
     "超级用户" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -37846,17 +38475,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Running"
-          }
-        }
-      }
-    },
-    "运行中请求" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Running Requests"
           }
         }
       }
@@ -38983,6 +39601,17 @@
         }
       }
     },
+    "选择服务器并列出可操作的容器" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a server and list its containers"
+          }
+        }
+      }
+    },
     "选择桶" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -39280,6 +39909,28 @@
         }
       }
     },
+    "部分可监控" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partial monitoring"
+          }
+        }
+      }
+    },
+    "部分显存数据未获取" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some memory data is unavailable"
+          }
+        }
+      }
+    },
     "部分规则创建失败" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -39489,17 +40140,6 @@
         }
       }
     },
-    "采样点较多，已按 %ld 秒分桶聚合。" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Many samples; aggregated into %ld-second buckets."
-          }
-        }
-      }
-    },
     "采用旧配置" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -39507,17 +40147,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Use Old Config"
-          }
-        }
-      }
-    },
-    "采集状态" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Collection Status"
           }
         }
       }
@@ -41161,17 +41790,6 @@
         }
       }
     },
-    "预填充耗时" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prefill Time"
-          }
-        }
-      }
-    },
     "预检请求快速响应" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -41315,17 +41933,6 @@
         }
       }
     },
-    "首 Token 延迟" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time to First Token"
-          }
-        }
-      }
-    },
     "首页" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -41344,6 +41951,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Driver"
+          }
+        }
+      }
+    },
+    "驱动与设备管理工具" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driver and device management tools"
           }
         }
       }
@@ -41718,6 +42336,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Default Connection"
+          }
+        }
+      }
+    },
+    "默认配置文件中已存在 NVIDIA 运行时配置，但当前 Docker 尚未加载，请确认配置文件并重启 Docker 后重新检测。" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The default configuration file contains NVIDIA runtime configuration, but the current Docker daemon has not loaded it. Confirm the configuration file, restart Docker, and check again."
           }
         }
       }

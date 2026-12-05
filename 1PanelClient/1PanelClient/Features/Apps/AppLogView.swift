@@ -83,7 +83,7 @@ struct AppLogView: View {
     private var controlBar: some View {
         HStack(spacing: 12) {
             // 时间范围
-            Picker("", selection: $sinceMode) {
+            Picker(L10n.t(""), selection: $sinceMode) {
                 ForEach(sinceOptions, id: \.value) { opt in
                     Text(opt.label).tag(opt.value)
                 }
@@ -100,11 +100,11 @@ struct AppLogView: View {
                 Text(L10n.t("行数"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Picker("", selection: $tail) {
-                    Text("100").tag(100)
-                    Text("200").tag(200)
-                    Text("500").tag(500)
-                    Text("1000").tag(1000)
+                Picker(L10n.t(""), selection: $tail) {
+                    Text(L10n.t("100")).tag(100)
+                    Text(L10n.t("200")).tag(200)
+                    Text(L10n.t("500")).tag(500)
+                    Text(L10n.t("1000")).tag(1000)
                 }
                 .pickerStyle(.menu)
                 .onChange(of: tail) { _, _ in

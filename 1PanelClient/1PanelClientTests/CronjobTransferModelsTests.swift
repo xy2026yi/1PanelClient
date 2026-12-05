@@ -143,6 +143,66 @@ struct CronjobTransferModelsTests {
                                                  from: try JSONEncoder().encode(modern))
         #expect(roundTrip[0].alertTriggerMode == "both")
     }
+
+    @Test("访问 URL 项（面板 v2.5.1 urlItems 改对象数组）：新形状解码编码、旧字符串形状兼容、未知形状不阻断")
+    func curlURLItemsShapes() throws {
+        // v2.5.1 load/info：对象数组，逐地址 User-Agent（header 留空 = 不带）
+        let info = try JSONDecoder().decode(CronjobInfo.self, from: Data("""
+            {"id":1,"name":"curl","type":"curl","url":"https://a.com,https://b.com",
+             "urlItems":[{"url":"https://a.com","header":"curl/8"},{"url":"https://b.com","header":""}]}
+            """.utf8))
+        #expect(info.urlItems?.count == 2)
+        #expect(info.urlItems?[0].url == "https://a.com")
+        #expect(info.urlItems?[0].header == "curl/8")
+        #expect(info.urlItems?[1].header == "")
+
+        // v2.4.x 字符串数组（旧面板 / 旧前端提交形态）：按无请求头兼容
+        let legacy = try JSONDecoder().decode(
+            CronjobInfo.self,
+            from: Data(#"{"id":2,"name":"old","type":"curl","url":"https://a.com","urlItems":["https://a.com"]}"#.utf8))
+        #expect(legacy.urlItems?.map(\.url) == ["https://a.com"])
+        #expect(legacy.urlItems?[0].header == "")
+
+        // 未知形状不得让整条详情解码失败（编辑页预填依赖详情）
+        let odd = try JSONDecoder().decode(
+            CronjobInfo.self, from: Data(#"{"id":3,"name":"odd","type":"curl","urlItems":[1,2]}"#.utf8))
+        #expect(odd.urlItems == nil)
+
+        // 提交双写（网页端 v2.5.1 同款）：url 逗号串 + urlItems 对象数组
+        var req = CronjobCreateRequest()
+        req.type = "curl"
+        let items = [CronjobURLItem(url: "https://a.com", header: "curl/8"),
+                     CronjobURLItem(url: "https://b.com", header: "")]
+        req.url = items.map(\.url).joined(separator: ",")
+        req.urlItems = items
+        let obj = try JSONSerialization.jsonObject(with: JSONEncoder().encode(req)) as? [String: Any]
+        #expect(obj?["url"] as? String == "https://a.com,https://b.com")
+        #expect(obj?["urlItems"] as? [[String: String]]
+            == [["url": "https://a.com", "header": "curl/8"], ["url": "https://b.com", "header": ""]])
+        // 行身份不进编码
+        #expect(items[0] != items[1])
+        #expect(CronjobURLItem(url: "https://a.com", header: "") == CronjobURLItem(url: "https://a.com", header: ""))
+    }
+
+    @Test("导出导入无损：v2.5.1 导出携带 urlItems 对象数组，导入整对象回传保留逐地址请求头")
+    func transferURLItemsRoundTrip() throws {
+        let exported = Self.capturedJSON
+            .replacingOccurrences(of: "\"type\":\"shell\"", with: "\"type\":\"curl\"")
+            .replacingOccurrences(
+                of: "\"user\":\"\",\"url\":\"\",",
+                with: "\"user\":\"\",\"url\":\"https://a.com\",\"urlItems\":[{\"url\":\"https://a.com\",\"header\":\"ua/1\"}],")
+        let items = try JSONDecoder().decode([CronjobTransferItem].self, from: Data(exported.utf8))
+        #expect(items[0].urlItems == [CronjobURLItem(url: "https://a.com", header: "ua/1")])
+        // 回传仍为对象数组（JSONEncoder 会把 / 转义成 \/，故按结构比较而非字符串包含）
+        let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(items)) as? [[String: Any]]
+        #expect(encoded?.first?["urlItems"] as? [[String: String]]
+            == [["url": "https://a.com", "header": "ua/1"]])
+
+        // 旧面板导出无该键：解码 nil、编码省略（服务端回落 url 逗号串）
+        let legacy = try JSONDecoder().decode([CronjobTransferItem].self, from: Data(Self.capturedJSON.utf8))
+        #expect(legacy[0].urlItems == nil)
+        #expect(!String(decoding: try JSONEncoder().encode(legacy), as: UTF8.self).contains("urlItems"))
+    }
 }
 // 旧「iptables 链规则模型」套件已随 v2.3.0 防火墙重构移除
 // （上游删除 filter/rule 系列端点与链规则模型，见 doc/references/v2.3.0-upstream-diff.md §2.1）

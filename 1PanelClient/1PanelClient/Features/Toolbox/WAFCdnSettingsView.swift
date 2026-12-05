@@ -76,7 +76,7 @@ struct WAFCdnSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("CDN", isOn: Binding(
+                Toggle(L10n.t("CDN"), isOn: Binding(
                     get: { isOn },
                     set: { newVal in
                         Task { await toggleCDN(on: newVal) }
@@ -152,7 +152,7 @@ struct WAFCdnSettingsView: View {
                 }
             }
         }
-        .navigationTitle("CDN")
+        .navigationTitle(L10n.t("CDN"))
         .navigationBarTitleDisplayMode(.inline)
         .formWidthLimit()
         // 父页快照不随保存/外部改动刷新，进入与下拉都以服务端最新为准

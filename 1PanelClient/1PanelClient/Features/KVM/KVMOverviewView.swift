@@ -94,7 +94,7 @@ struct KVMOverviewView: View {
             Image(systemName: icon)
                 .font(.title3)
                 .foregroundStyle(color)   // Color.secondary 直接可用（拆掉 AnyShapeStyle 三元，避免旧工具链类型检查超时）
-            Text("\(count)")
+            Text(verbatim: "\(count)")
                 .font(.title2.bold())
                 .monospacedDigit()
             Text(label)
@@ -146,7 +146,7 @@ struct KVMOverviewView: View {
                     .font(.callout)
                 Spacer()
                 if let percent {
-                    Text("\(valueText) \(String(format: "%.1f%%", percent))")
+                    Text(verbatim: "\(valueText) \(String(format: "%.1f%%", percent))")
                         .font(.callout.monospacedDigit())
                         .foregroundStyle(.secondary)
                 } else {

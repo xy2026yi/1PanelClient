@@ -387,7 +387,7 @@ struct WebsiteMonitorOverviewSection: View {
                     HStack {
                         Text(displayName(item))
                         Spacer()
-                        Text("\(Int(item.value ?? 0))")
+                        Text(verbatim: "\(Int(item.value ?? 0))")
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
@@ -717,11 +717,11 @@ struct WebsiteVisitorsChart: View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 4) {
                 Circle().fill(Self.pvColor).frame(width: 6, height: 6)
-                Text("\(L10n.t("浏览数")) \(p.pv ?? 0)")
+                Text(verbatim: "\(L10n.t("浏览数")) \(p.pv ?? 0)")
             }
             HStack(spacing: 4) {
                 Circle().fill(Self.uvColor).frame(width: 6, height: 6)
-                Text("\(L10n.t("访客")) \(p.uv ?? 0)")
+                Text(verbatim: "\(L10n.t("访客")) \(p.uv ?? 0)")
             }
         }
         .font(.caption2)
@@ -901,7 +901,7 @@ struct MonitorRankRow: View {
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer()
-            Text("\(item.count ?? 0)")
+            Text(verbatim: "\(item.count ?? 0)")
                 .font(.callout.bold())
                 .monospacedDigit()
             if let percent = item.percent {
@@ -950,7 +950,7 @@ struct WebsiteMonitorRankListView: View {
                 .listStyle(.insetGrouped)
             }
         }
-        .navigationTitle("\(type.1) · \(range.label)")
+        .navigationTitle("\(type.1) · \(range.label)" as String)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
     }
@@ -1132,7 +1132,7 @@ struct WebsiteMonitorLogDetailView: View {
                     }
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("User-Agent")
+                            Text(L10n.t("User-Agent"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Text(nonEmpty(d.userAgent))
@@ -1141,7 +1141,7 @@ struct WebsiteMonitorLogDetailView: View {
                         }
                         .padding(.vertical, 2)
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("URL")
+                            Text(L10n.t("URL"))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Text(nonEmpty(d.uri))

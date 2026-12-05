@@ -317,7 +317,7 @@ struct RuntimeDetailView: View {
     // MARK: - Node 专属入口
 
     private var nodeSection: some View {
-        Section("Node.js") {
+        Section(L10n.t("Node.js")) {
             NavigationLink {
                 RuntimeNodeModulesView(entry: current, client: client)
             } label: {

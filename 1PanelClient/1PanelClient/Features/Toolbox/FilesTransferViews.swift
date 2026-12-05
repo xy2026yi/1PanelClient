@@ -142,7 +142,7 @@ struct TransferSheet: View {
                 .foregroundStyle(statusColor)
 
             VStack(spacing: 8) {
-                Text("\(state.kind)\(state.status == .running ? "中" : "")")
+                Text(verbatim: "\(state.kind)\(state.status == .running ? "中" : "")")
                     .font(.headline)
                 Text(state.fileName)
                     .font(.subheadline)
@@ -161,7 +161,7 @@ struct TransferSheet: View {
                 if state.progress >= 0 {
                     ProgressView(value: state.progress)
                         .padding(.horizontal, 30)
-                    Text("\(Int(state.progress * 100))%  \(fmt(state.received)) / \(fmt(state.total))")
+                    Text(verbatim: "\(Int(state.progress * 100))%  \(fmt(state.received)) / \(fmt(state.total))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {

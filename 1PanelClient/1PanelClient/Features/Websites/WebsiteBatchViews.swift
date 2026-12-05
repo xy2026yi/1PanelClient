@@ -296,8 +296,8 @@ struct WebsiteBatchSSLSheet: View {
                 }
 
                 Section {
-                    Toggle("TLSv1.3", isOn: $tls13)
-                    Toggle("TLSv1.2", isOn: $tls12)
+                    Toggle(L10n.t("TLSv1.3"), isOn: $tls13)
+                    Toggle(L10n.t("TLSv1.2"), isOn: $tls12)
                     Toggle("TLSv1.1（" + L10n.t("不安全") + "）", isOn: $tls11)
                     Toggle("TLSv1.0（" + L10n.t("不安全") + "）", isOn: $tls10)
                 } header: {

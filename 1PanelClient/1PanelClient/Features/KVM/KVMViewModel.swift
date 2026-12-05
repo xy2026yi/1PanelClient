@@ -2,7 +2,8 @@
 //  KVMViewModel.swift
 //  1PanelClient
 //
-//  虚拟机管理（KVM，/xpack/vms/*，专业版）页面状态：环境检测、六段数据
+//  虚拟机管理（KVM，/api/v2/vms/*；面板 v2.5.0 起下放社区版，原 /xpack/vms 前缀停用）
+//  页面状态：环境检测、六段数据
 //  （概览 / 虚拟机 / 镜像 / 模版 / 网络 / 存储池）加载与全部操作出口。
 //  任务式操作（创建·编辑·重命名·转模版·删除·快照·模版删除）成功后置 activeTask，
 //  由根页推入 TaskProgressView（operateNode=local，与抓包一致）并在完成时整页刷新；
@@ -126,19 +127,20 @@ final class KVMViewModel: ObservableObject {
             async let searchTask = client.send(
                 path: APIEndpoint.kvmSearch.path,
                 body: KVMSearchRequest(page: 1, pageSize: 10000, info: ""),
-                as: PageResponse<KVMVirtualMachine>.self)
+                as: KVMSearchResponse.self)
             async let hostTask = try? client.send(
                 path: APIEndpoint.dashboardCurrent.path,
                 method: APIEndpoint.dashboardCurrent.method,
                 as: DashboardCurrent.self)
             async let poolsTask = fetchList(.kvmStorageList) as [KVMStoragePool]?
 
-            let search: PageResponse<KVMVirtualMachine> = try await searchTask
+            let search: KVMSearchResponse = try await searchTask
             let host: DashboardCurrent? = await hostTask
             let pools: [KVMStoragePool]? = await poolsTask
 
             let items = search.items ?? []
             vmTotal = search.total ?? items.count
+            vmLimit = search.countLimit
             overview = KVMOverview.compute(vms: items, host: host)
             overviewError = nil
             if let pools { storages = pools }
@@ -162,13 +164,14 @@ final class KVMViewModel: ObservableObject {
         loadGeneration += 1
         let generation = loadGeneration
         do {
-            let resp: PageResponse<KVMVirtualMachine> = try await client.send(
+            let resp: KVMSearchResponse = try await client.send(
                 path: APIEndpoint.kvmSearch.path,
                 body: KVMSearchRequest(),
-                as: PageResponse<KVMVirtualMachine>.self)
+                as: KVMSearchResponse.self)
             guard generation == loadGeneration else { return }
             vms = resp.items ?? []
             vmTotal = resp.total ?? 0
+            vmLimit = resp.countLimit
             errorMessage = nil
         } catch {
             guard !APIError.isCancellation(error), generation == loadGeneration else { return }
@@ -181,10 +184,10 @@ final class KVMViewModel: ObservableObject {
         let next = page + 1
         let generation = loadGeneration
         do {
-            let resp: PageResponse<KVMVirtualMachine> = try await client.send(
+            let resp: KVMSearchResponse = try await client.send(
                 path: APIEndpoint.kvmSearch.path,
                 body: KVMSearchRequest(page: next, pageSize: Self.pageSize),
-                as: PageResponse<KVMVirtualMachine>.self)
+                as: KVMSearchResponse.self)
             guard generation == loadGeneration else { return }
             let existing = Set(vms.map(\.id))
             vms += (resp.items ?? []).filter { !existing.contains($0.id) }
@@ -196,6 +199,40 @@ final class KVMViewModel: ObservableObject {
     }
 
     var hasTransitioningVM: Bool { vms.contains { $0.isTransitioning } }
+
+    /// 目标节点的虚拟机数量上限（面板 v2.5.x 随 search 下发；nil / 0 = 不限）
+    @Published private(set) var vmLimit: Int?
+    /// 已达数量上限：创建入口禁用（服务端同样拒绝，提前收口避免填完表单才报错）
+    var isVMCountLimitReached: Bool {
+        guard let vmLimit else { return false }
+        return vmTotal >= vmLimit
+    }
+
+    /// 启用虚拟机运行环境（POST /vms/environment/enable，面板 v2.5.x 社区版开放）。
+    /// 服务端只启动已安装的 libvirt 服务（不含安装动作），故入口仅在 libvirt 已安装
+    /// 且未运行时给出（KVMEnvironment.canEnableLibvirt）。同步接口，网页端给 5 分钟
+    /// 超时；完成后重测环境。返回环境是否已就绪
+    @Published private(set) var isEnablingEnvironment = false
+    @discardableResult
+    func enableEnvironment() async -> Bool {
+        isEnablingEnvironment = true
+        defer { isEnablingEnvironment = false }
+        do {
+            let _: EmptyResponse = try await client.send(
+                path: APIEndpoint.kvmEnvironmentEnable.path,
+                timeout: 300, as: EmptyResponse.self)
+            await checkEnvironment()
+            if environment?.isReady == true { return true }
+            // 启用成功但仍有缺失项（KVM 设备 / 存储目录等）：与网页端一致给出结果提示，
+            // 具体缺失项看依赖检查行
+            toastMessage = L10n.t("libvirt 服务已启用，但依赖检查仍未通过，请查看各项状态。")
+            return false
+        } catch {
+            guard !APIError.isCancellation(error) else { return false }
+            alert(L10n.f("启用失败：%@", detail(error)))
+            return false
+        }
+    }
 
     func loadISOs() async {
         if let list: [KVMISOImage] = await fetchList(.kvmISOList) { isos = list }

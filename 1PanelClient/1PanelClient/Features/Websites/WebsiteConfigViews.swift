@@ -957,11 +957,11 @@ struct WebsiteAuthEditView: View {
                     }
                 }) {
                     if showPassword {
-                        TextField("", text: $password)
+                        TextField(L10n.t(""), text: $password)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                     } else {
-                        SecureField("", text: $password)
+                        SecureField(L10n.t(""), text: $password)
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                     }

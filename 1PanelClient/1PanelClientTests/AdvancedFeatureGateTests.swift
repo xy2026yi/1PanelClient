@@ -18,16 +18,23 @@ import Foundation
 @Suite("高级功能门禁", .serialized)
 struct AdvancedFeatureGateTests {
 
-    @Test("门禁集合：高级功能分组整体（含 KVM 虚拟机）+ AI 的 vLLM/模型下载")
+    @Test("门禁集合：高级功能分组整体 + AI 的 vLLM/模型下载；KVM 自面板 v2.5.0 下放社区版起不再门禁")
     func gatedItems() {
-        // WAF 已合并为常显模块（监控为其内部受控子入口），不再整体门禁
-        let expected: Set<ManageItem> = [.gpuMonitor, .websiteMonitor, .nodeManage, .kvm,
+        // WAF 已合并为常显模块（监控为其内部受控子入口），不再整体门禁；
+        // KVM 虚拟机随面板 v2.5.0 由 /xpack/vms 下放社区版 /vms，未绑定许可证也可用
+        let expected: Set<ManageItem> = [.gpuMonitor, .websiteMonitor, .nodeManage,
                                          .aiVllm, .aiDownloader]
         #expect(AdvancedFeatureGate.gatedItems == expected)
         // 非门禁项抽查
+        #expect(!AdvancedFeatureGate.isGated(.kvm))
         #expect(!AdvancedFeatureGate.isGated(.apps))
         #expect(!AdvancedFeatureGate.isGated(.aiOllama))
         #expect(!AdvancedFeatureGate.isGated(.monitor))
+        // 无许可证时 KVM 仅跟随用户偏好
+        let gate = AdvancedFeatureGate()
+        gate.serverLicensed = false
+        #expect(gate.shows(.kvm, prefsEnabled: true))
+        #expect(!gate.shows(.kvm, prefsEnabled: false))
     }
 
     @Test("可见性状态机：非门禁项只看偏好；门禁项需 license 或解锁再叠加偏好")

@@ -258,7 +258,7 @@ struct FTPView: View {
                 }
             }
         }
-        .navigationTitle("FTP")
+        .navigationTitle(L10n.t("FTP"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // 未安装时不显示添加入口（同步已移入状态抽屉）
@@ -612,7 +612,7 @@ struct FTPAccountFormView: View {
                 showPassword = true
             }
         }
-        .alert("FTP", isPresented: $showPermConfirm) {
+        .alert(L10n.t("FTP"), isPresented: $showPermConfirm) {
             Button(L10n.t("取消"), role: .cancel) {}
             Button(L10n.t("确认"), role: .destructive) {
                 Task { await save() }

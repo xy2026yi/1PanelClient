@@ -153,7 +153,7 @@ struct CADetailView: View {
         }
         // 分段条全宽固定顶部（KVM/运行环境同款）：嵌 List Section 行内会被 inset 压窄压矮
         .safeAreaInset(edge: .top, spacing: 0) {
-            Picker("", selection: $tab) {
+            Picker(L10n.t(""), selection: $tab) {
                 ForEach(CADetailTab.allCases) { t in
                     Text(L10n.t(t.rawValue)).tag(t)
                 }
@@ -449,7 +449,7 @@ struct IssueCertificateView: View {
                         .buttonStyle(.borderless)
                         .accessibilityLabel(L10n.t("选择目录"))
                     }) {
-                        TextField("", text: $dir)
+                        TextField(L10n.t(""), text: $dir)
                             .keyboardType(.URL)
                             .focused($dirFieldFocused)
                             .textInputAutocapitalization(.never)

@@ -459,7 +459,7 @@ struct MonitorView: View {
         Section {
             // 标题行 + 下拉按钮
             HStack {
-                Label("CPU", systemImage: "cpu")
+                Label(L10n.t("CPU"), systemImage: "cpu")
                     .font(.headline)
                 Spacer()
                 Button {
@@ -584,7 +584,7 @@ struct MonitorView: View {
 
             // SWAP 子标签
             HStack {
-                Text("SWAP")
+                Text(L10n.t("SWAP"))
                     .font(.subheadline.bold())
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -1097,7 +1097,7 @@ struct MonitorHistoryChart: View, Equatable {
                     Circle()
                         .fill(entry.color)
                         .frame(width: 6, height: 6)
-                    Text("\(entry.title) \(entry.text)")
+                    Text(verbatim: "\(entry.title) \(entry.text)")
                         .monospacedDigit()
                         .lineLimit(1)
                 }

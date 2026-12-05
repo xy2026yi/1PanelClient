@@ -2,7 +2,7 @@
 //  KVMVNCConsoleView.swift
 //  1PanelClient
 //
-//  虚拟机 VNC 控制台：WS /xpack/vms/console/ws?name=&operateNode= 承载
+//  虚拟机 VNC 控制台：WS /vms/console/ws?name=&operateNode= 承载
 //  裸 RFB 3.8 字节流（logs/vnc_ws_dump*.txt 抓包为联调 ground truth）。
 //  - 鉴权在 WS/HTTP 层（1Panel-Token，与终端同款），RFB 安全类型 None（抓包实证）；
 //  - 像素格式 32bpp/24bit 真彩小端、shifts 0/8/16（逐字节对齐网页端）；像素值经
@@ -1016,7 +1016,7 @@ final class KVMVNCSession: ObservableObject {
     private func makeWebSocketURL() -> URL? {
         guard var comp = URLComponents(string: server.normalizedBaseURL) else { return nil }
         comp.scheme = comp.scheme == "https" ? "wss" : "ws"
-        comp.path = "/api/v2/xpack/vms/console/ws"
+        comp.path = "/api/v2/vms/console/ws"
         // 跟随多机管理切换的当前节点（与终端 WS 同款；REST 侧 APIClient 自动附带）
         comp.queryItems = [
             URLQueryItem(name: "name", value: vmName),
@@ -1704,7 +1704,7 @@ struct KVMVNCConsoleView: View {
                 Text(console.serverName.isEmpty ? L10n.t("已连接") : console.serverName)
                     .lineLimit(1)
                 Spacer()
-                Text("\(Int(console.framebufferSize.width))×\(Int(console.framebufferSize.height))")
+                Text(verbatim: "\(Int(console.framebufferSize.width))×\(Int(console.framebufferSize.height))")
                     .monospacedDigit()
             case .failed(let reason):
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)

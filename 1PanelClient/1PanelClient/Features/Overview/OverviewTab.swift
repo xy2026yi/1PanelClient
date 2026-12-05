@@ -83,7 +83,7 @@ struct OverviewTab: View {
                                 .lineLimit(1)
                             HStack(spacing: 3) {
                                 if let node = currentNodeName, !node.isEmpty {
-                                    Text("· \(node)")
+                                    Text(verbatim: "· \(node)")
                                         .foregroundStyle(.blue)
                                 }
                                 Text(manager.current?.normalizedBaseURL ?? "")
@@ -231,7 +231,7 @@ struct OverviewTab: View {
                     } label: {
                         HStack(spacing: 2) {
                             Image(systemName: "arrowshape.up.circle")
-                            Text("New")
+                            Text(L10n.t("New"))
                         }
                         .font(.caption.bold())
                         .foregroundStyle(.orange)

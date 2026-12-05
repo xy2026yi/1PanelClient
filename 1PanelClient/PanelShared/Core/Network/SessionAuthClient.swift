@@ -498,6 +498,7 @@ nonisolated struct ApiKeyItem: Decodable, Equatable, Sendable {
 
 /// 创建密钥的可定制参数（引导表单预填默认值、用户可改；如反向代理场景的
 /// apiTrustedProxies）。expiresAt 为面板网页端同款 ISO8601 UTC 串，nil=永不过期
+/// （请求体显式写 null——缺省键会被服务端默认成 90 天，见 ApiKeyCreateRequest）
 nonisolated struct ApiKeyCreateParams: Equatable, Sendable {
     var name: String
     var description: String
@@ -538,7 +539,11 @@ nonisolated struct ApiKeyStatusRequest: Encodable {
     let status: String
 }
 
-/// POST /core/auth/api/keys/create 请求体（字段与网页端抓包一致；expiresAt nil=永不过期）
+/// POST /core/auth/api/keys/create 请求体（字段与网页端抓包一致）。
+/// expiresAt 为三态（服务端 core/app/service/api_key.go，v2.3.2 多键体系起口径未变、
+/// v2.5.1 源码复核仍在）：**缺省（不携键）= 默认 90 天后过期；显式 null = 永不过期**；
+/// 具体时间 = RFC3339。Swift 合成编码会省略 nil 可选键，那样「永不过期」会被服务端
+/// 兜成 90 天到期——故手工编码，nil 恒写 null
 nonisolated struct ApiKeyCreateRequest: Encodable {
     let name: String
     let description: String
@@ -548,6 +553,24 @@ nonisolated struct ApiKeyCreateRequest: Encodable {
     let expiresAt: String?
     let allowAppBinding: Bool
     let requestID: String
+
+    private enum CodingKeys: String, CodingKey {
+        case name, description, ipWhiteList, apiTrustedProxies, apiKeyValidityTime
+        case expiresAt, allowAppBinding, requestID
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(name, forKey: .name)
+        try c.encode(description, forKey: .description)
+        try c.encode(ipWhiteList, forKey: .ipWhiteList)
+        try c.encode(apiTrustedProxies, forKey: .apiTrustedProxies)
+        try c.encode(apiKeyValidityTime, forKey: .apiKeyValidityTime)
+        // encode 而非 encodeIfPresent：nil → "expiresAt": null（永不过期的唯一表达）
+        try c.encode(expiresAt, forKey: .expiresAt)
+        try c.encode(allowAppBinding, forKey: .allowAppBinding)
+        try c.encode(requestID, forKey: .requestID)
+    }
 }
 
 /// keys/create 响应 data：{item:{...}, apiKey:"明文"}——明文仅此一次

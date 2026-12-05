@@ -494,7 +494,7 @@ struct FilesView: View {
                 }
                 HStack(spacing: 8) {
                     if let user = item.user, !user.isEmpty {
-                        Text("\(user)").font(.caption2).foregroundStyle(.secondary)
+                        Text(verbatim: "\(user)").font(.caption2).foregroundStyle(.secondary)
                     }
                     if let mode = item.mode, !mode.isEmpty {
                         Text(mode).font(.caption2).foregroundStyle(.secondary)

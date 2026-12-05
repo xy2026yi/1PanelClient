@@ -110,13 +110,13 @@ struct WebsiteDomainsView: View {
     private func row(_ d: WebsiteDomainItem) -> some View {
         HStack {
             // 域名+端口同行（example.com:8080）
-            Text("\(d.domain ?? "—"):\(d.port ?? 80)")
+            Text(verbatim: "\(d.domain ?? "—"):\(d.port ?? 80)")
                 .font(.body.bold().monospaced())
             Spacer()
             if d.id == switchingID {
                 ProgressView().controlSize(.small)
             } else {
-                Toggle("", isOn: Binding(
+                Toggle(L10n.t(""), isOn: Binding(
                     get: { d.ssl ?? false },
                     set: { on in Task { await toggleSSL(d, on: on) } }
                 ))
@@ -329,7 +329,7 @@ struct WebsitePHPView: View {
                 }
             }
         }
-        .navigationTitle("PHP")
+        .navigationTitle(L10n.t("PHP"))
         .navigationBarTitleDisplayMode(.inline)
         .toastOverlay(message: $vm.toastMessage)
         .alert(L10n.t("提示"), isPresented: $vm.showAlert) {

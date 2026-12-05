@@ -229,7 +229,7 @@ struct AppDetailView: View {
                     Text(currentApp.displayName)
                         .font(.system(.headline, design: .default))
                     if let v = currentApp.version, !v.isEmpty {
-                        Text("v\(v)")
+                        Text(verbatim: "v\(v)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

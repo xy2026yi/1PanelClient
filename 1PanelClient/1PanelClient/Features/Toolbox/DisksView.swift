@@ -403,7 +403,7 @@ private struct DiskCard: View {
                     Text(disk.model?.isEmpty == false ? disk.model! : disk.shortDevice)
                         .font(.body.bold())
                         .lineLimit(1)
-                    Text("\(disk.shortDevice) · \(disk.size ?? "—") · \(disk.diskType ?? "")")
+                    Text(verbatim: "\(disk.shortDevice) · \(disk.size ?? "—") · \(disk.diskType ?? "")")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -458,11 +458,11 @@ private struct PartitionRow: View {
             Spacer()
 
             VStack(alignment: .trailing, spacing: 2) {
-                Text("\(partition.used ?? "—") / \(partition.size ?? "—")")
+                Text(verbatim: "\(partition.used ?? "—") / \(partition.size ?? "—")")
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
                 if let percent = partition.usePercent, percent > 0 {
-                    Text("\(percent)%")
+                    Text(verbatim: "\(percent)%")
                         .font(.caption2.monospaced().bold())
                         .foregroundStyle(percent >= 90 ? .red : .secondary)
                 }
@@ -485,7 +485,7 @@ private struct UnpartitionedDiskRow: View {
                 Text(disk.model?.isEmpty == false ? disk.model! : disk.shortDevice)
                     .font(.body.bold())
                     .lineLimit(1)
-                Text("\(disk.shortDevice) · \(disk.size ?? "—") · \(disk.diskType ?? "")")
+                Text(verbatim: "\(disk.shortDevice) · \(disk.size ?? "—") · \(disk.diskType ?? "")")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -530,8 +530,8 @@ private struct DiskMountFormSheet: View {
 
                 Section {
                     Picker(L10n.t("文件系统"), selection: $filesystem) {
-                        Text("ext4").tag("ext4")
-                        Text("xfs").tag("xfs")
+                        Text(L10n.t("ext4")).tag("ext4")
+                        Text(L10n.t("xfs")).tag("xfs")
                     }
                     .disabled(!isPartitionMode)
                     .foregroundStyle(isPartitionMode ? .primary : .secondary)
@@ -692,7 +692,7 @@ struct DirectoryPickerSheet: View {
                     let parent = (currentPath as NSString).deletingLastPathComponent
                     Task { await loadDir(parent.isEmpty ? "/" : parent) }
                 } label: {
-                    Label("..", systemImage: "arrow.up.folder")
+                    Label(L10n.t(".."), systemImage: "arrow.up.folder")
                         .foregroundStyle(.primary)
                 }
             }

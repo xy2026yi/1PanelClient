@@ -2,7 +2,7 @@
 //  KVMISOViews.swift
 //  1PanelClient
 //
-//  虚拟机镜像 ISO（/xpack/vms/iso/*，logs/高级功能-KVM.md 抓包 2026-10-23）：
+//  虚拟机镜像 ISO（/vms/iso/*，logs/高级功能-KVM.md 抓包 2026-10-23）：
 //  卡片列表（每镜像一卡：类型 / 大小 / 路径 / 状态 + 编辑·删除按钮行）/ 添加（三种来源）/
 //  编辑 / 删除（半屏弹窗，可选删源文件）。
 //  - 服务器选择：POST iso {type, name, path, description}
@@ -170,7 +170,7 @@ struct KVMISORow: View {
                     StatusBadge(text: KVMISOType.display(iso.type), color: .indigo)
                     if let size = iso.size, size > 0 {
                         let parts = MetricFormat.byteParts(size)
-                        Text("\(parts.value) \(parts.unit)")
+                        Text(verbatim: "\(parts.value) \(parts.unit)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -379,7 +379,7 @@ struct KVMISOFormView: View {
                             Spacer()
                             if let pickedFile {
                                 let parts = MetricFormat.byteParts(pickedFileSize)
-                                Text("\(pickedFile.lastPathComponent) · \(parts.value) \(parts.unit)")
+                                Text(verbatim: "\(pickedFile.lastPathComponent) · \(parts.value) \(parts.unit)")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
@@ -418,7 +418,7 @@ struct KVMISOFormView: View {
                     HStack {
                         Text(L10n.t("上传中"))
                         Spacer()
-                        Text("\(Int(uploadProgress * 100))%")
+                        Text(verbatim: "\(Int(uploadProgress * 100))%")
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
@@ -657,7 +657,7 @@ struct KVMISODownloadProgressRow: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Spacer()
-                        Text("\(Int(item.percent ?? 0))%")
+                        Text(verbatim: "\(Int(item.percent ?? 0))%")
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
@@ -669,7 +669,7 @@ struct KVMISODownloadProgressRow: View {
                     if let written = item.written, let total = item.total, total > 0 {
                         let w = MetricFormat.byteParts(Int64(written))
                         let t = MetricFormat.byteParts(Int64(total))
-                        Text("\(w.value) \(w.unit) / \(t.value) \(t.unit)")
+                        Text(verbatim: "\(w.value) \(w.unit) / \(t.value) \(t.unit)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

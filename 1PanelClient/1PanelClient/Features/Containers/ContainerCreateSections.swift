@@ -119,7 +119,7 @@ struct ContainerWizardForm: View {
             }) {
                 // 不用 prompt：OutlinedShape 空态已在框内画「镜像」标签，
                 // TextField prompt 会与之常显叠加（重影）；示例改框下 hint
-                TextField("", text: $draft.image)
+                TextField(L10n.t(""), text: $draft.image)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
             }
@@ -286,7 +286,7 @@ struct ContainerWizardForm: View {
         Section(L10n.t("高级")) {
             Toggle(L10n.t("特权模式"), isOn: $draft.privileged)
             Toggle(L10n.t("自动删除"), isOn: $draft.autoRemove)
-            Toggle("TTY", isOn: $draft.tty)
+            Toggle(L10n.t("TTY"), isOn: $draft.tty)
             Toggle(L10n.t("标准输入"), isOn: $draft.openStdin)
         }
     }

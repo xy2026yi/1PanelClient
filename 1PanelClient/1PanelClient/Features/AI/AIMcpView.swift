@@ -445,9 +445,9 @@ struct McpServerRow: View {
                 }
                 HStack(spacing: 8) {
                     Text(server.type ?? "-")
-                    Text("·")
+                    Text(L10n.t("·"))
                     Text(server.outputTransport ?? "-")
-                    Text("·")
+                    Text(L10n.t("·"))
                     Text(String(server.port ?? 0))
                 }
                 .font(.caption)

@@ -127,8 +127,10 @@ final class AIAccountViewModel: ObservableObject {
     @discardableResult
     func create(req: AIAccountCreateRequest) async -> Bool {
         do {
+            // 面板 v2.5.x 创建/更新会按「开启时或连接参数变更时验证」同步调用模型接口
+            // （网页端超时同步放宽到 60s），默认 15s 会把慢验证误判成失败
             let _: EmptyResponse = try await client.send(
-                path: APIEndpoint.aiAccountsCreate.path, body: req, as: EmptyResponse.self)
+                path: APIEndpoint.aiAccountsCreate.path, body: req, timeout: 60, as: EmptyResponse.self)
             showToast(L10n.f("账号「%@」已创建", req.name))
             await load(name: currentName)
             return true
@@ -145,7 +147,7 @@ final class AIAccountViewModel: ObservableObject {
     func update(req: AIAccountUpdateRequest) async -> Bool {
         do {
             let _: EmptyResponse = try await client.send(
-                path: APIEndpoint.aiAccountsUpdate.path, body: req, as: EmptyResponse.self)
+                path: APIEndpoint.aiAccountsUpdate.path, body: req, timeout: 60, as: EmptyResponse.self)
             showToast(L10n.t("账号已更新"))
             await load(name: currentName)
             return true
@@ -375,7 +377,7 @@ struct AIAccountRow: View {
                 }
                 HStack(spacing: 8) {
                     Text(account.providerName ?? account.provider)
-                    Text("·")
+                    Text(L10n.t("·"))
                     Text(account.apiType ?? "")
                         .lineLimit(1)
                 }
